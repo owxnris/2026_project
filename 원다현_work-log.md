@@ -501,3 +501,8 @@
 - 수정한 파일: js/teacher/activities.js·activityTab.js·activityView.js·main.js, teacher.html, js/session.js, js/state.js, firestore.rules, spec.md, 원다현_tasks.md(14-15), tests(rules.test.mjs·teacher-full.e2e·game.e2e)
 - 판단 근거: 연장은 종료 시각과 전체 시간을 같은 만큼 늘리게 해 규칙에서 '종료 시각 = 시작 + 전체 시간' 관계를 지키고, 한 번 30분·전체 3시간 상한과 시간이 남았을 때만 허용. 수정은 대기 중일 때만, 정답표도 같은 일괄 쓰기로 바꿔 문제와 정답이 어긋나지 않게 함
 
+
+[2026-11-29 10:27]
+- 요청 요약: 14-15(활동 수정·시간 +5분) 실제 사이트 확인 완료 → 체크
+- 수정한 파일: 원다현_tasks.md(14-15)
+- 판단 근거: 사용자가 규칙 게시 후 실제 화면에서 확인했다고 알려 줌
