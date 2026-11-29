@@ -83,6 +83,7 @@ export async function importShared(item, myList) {
     learningConcept: concept,
     source: 'shared',
     origin: { sharedId: item.id, authorName: item.authorName },
+    createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
   return { id: ref.id, mergedConcept: concept !== item.learningConcept ? concept : null };

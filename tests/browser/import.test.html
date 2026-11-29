@@ -41,7 +41,7 @@ try {
   const src = json.find((q) => q.id === 'd02');
   log(d02 && d02.source === 'default' && d02.updatedAt && !('id' in d02), 'd02 doc: source default, updatedAt, no id field');
   log(d02 && ['subject', 'difficulty', 'learningConcept', 'question', 'answer'].every((k) => d02[k] === src[k]) && d02.choices.join() === src.choices.join(), 'd02 fields match questions.json');
-  log(Object.keys(d02).sort().join() === 'answer,choices,difficulty,learningConcept,question,source,subject,updatedAt', 'fields exactly per spec.md');
+  log(Object.keys(d02).sort().join() === 'answer,choices,createdAt,difficulty,learningConcept,question,source,subject,updatedAt', 'fields exactly per spec.md');
   log(F.docs.get('teachers/T1/questions/auto1').question === '직접 만든 문제' && F.docs.get('teachers/T1/questions/auto1').source === 'teacher', 'own question untouched, source teacher');
 
   // 기본 문제 하나를 교사가 수정

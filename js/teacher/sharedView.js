@@ -16,6 +16,8 @@ let preview = null; // 미리보기를 연 공유 문제 id
 let stop = null;
 let myUid = null;
 let noticeTimer = null;
+const toImport = new Set(); // 골라서 가져올 공유 문제 id (2026-11-29)
+let shownList = []; // 지금 표에 보이는 공유 문제
 
 function showNotice(text) {
   clearTimeout(noticeTimer);
@@ -64,6 +66,37 @@ async function onImport(item) {
   }
 }
 
+const importedIds = () => new Set(store.myQuestions().map((q) => q.origin?.sharedId).filter(Boolean));
+const importable = (imported) => (it) => it.ownerUid !== myUid && !imported.has(it.id);
+
+async function onImportMany() {
+  const list = items.filter((it) => toImport.has(it.id)).filter(importable(importedIds()));
+  if (list.length === 0) return;
+  $('shared-error').textContent = '';
+  $('s-import-many-btn').disabled = true;
+  let done = 0;
+  try {
+    for (const it of list) {
+      await store.importItem(it, store.myQuestions());
+      toImport.delete(it.id);
+      done += 1;
+    }
+    showNotice(`문제 ${done}개를 내 문제은행으로 가져왔어요 — 활동 만들기에서 바로 고를 수 있어요`);
+  } catch (e) {
+    $('shared-error').textContent = done ? `${done}개는 가져왔고, 나머지는 멈췄어요 — ${errorText(e)}` : errorText(e);
+  } finally {
+    render();
+  }
+}
+
+function renderImportBar(imported) {
+  const can = new Set(items.filter(importable(imported)).map((it) => it.id));
+  [...toImport].forEach((id) => { if (!can.has(id)) toImport.delete(id); });
+  $('s-import-bar').hidden = !shownList.some(importable(imported));
+  $('s-import-count').textContent = `가져올 문제 ${toImport.size}개 골랐어요`;
+  $('s-import-many-btn').disabled = toImport.size === 0;
+}
+
 async function onUnshare(item) {
   const ok = await confirmDelete(`'${item.question}' 공유를 취소할까요? 다른 선생님이 이미 가져간 문제는 그대로 남아요.`, '공유 취소');
   if (!ok) return;
@@ -105,7 +138,9 @@ function render() {
   }).filter((it) => !mineOnly || it.ownerUid === myUid);
   if (items.length === 0) { message('아직 공유된 문제가 없어요. 문제은행에서 내 문제의 \'공유\'를 눌러 올려 보세요.'); return; }
   if (list.length === 0) { message('조건에 맞는 공유 문제가 없어요. 거르기나 검색어를 바꿔 보세요.'); return; }
-  const imported = new Set(store.myQuestions().map((q) => q.origin?.sharedId).filter(Boolean));
+  const imported = importedIds();
+  shownList = list;
+  renderImportBar(imported);
   const headers = ['과목', '난이도', '학습 개념', '문제', '출처', ''];
   const t = document.createElement('table');
   t.className = 'table';
@@ -123,7 +158,15 @@ function render() {
     actions.append(textButton(preview === it.id ? '닫기' : '미리보기', () => { preview = preview === it.id ? null : it.id; render(); }));
     if (mine) actions.append(textButton('공유 취소', () => onUnshare(it), 'link-btn danger'));
     else if (imported.has(it.id)) actions.append(textButton('가져옴', () => {}, 'link-btn muted'));
-    else actions.append(textButton('가져오기', () => onImport(it)));
+    else {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'share-pick';
+      box.checked = toImport.has(it.id);
+      box.setAttribute('aria-label', '골라서 가져올 문제로 고르기');
+      box.addEventListener('change', () => { if (box.checked) toImport.add(it.id); else toImport.delete(it.id); renderImportBar(imported); });
+      actions.append(box, textButton('가져오기', () => onImport(it)));
+    }
     if (preview === it.id) previewRow(body, it, headers.length);
   });
   $('shared-list').replaceChildren(t);
@@ -175,4 +218,10 @@ export function setupSharedView(s) {
   ['s-difficulty', 's-concept', 's-mine'].forEach((id) => $(id).addEventListener('change', render));
   $('s-keyword').addEventListener('input', render);
   $('share-name-form').addEventListener('submit', onSaveName);
+  $('s-import-many-btn').addEventListener('click', onImportMany);
+  $('s-import-all-btn').addEventListener('click', () => {
+    shownList.filter(importable(importedIds())).forEach((it) => toImport.add(it.id));
+    render();
+  });
+  $('s-import-none-btn').addEventListener('click', () => { toImport.clear(); render(); });
 }

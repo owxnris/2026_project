@@ -531,3 +531,18 @@
 - 요청 요약: 10-2 버그(다시 들어올 때 모험 기록 읽기 실패 → 0부터 시작) 고치기
 - 수정한 파일: js/firebase/adventure.js, js/scenes/WaitingScene.js, tests/browser/network.e2e.html, spec.md(이어하기 아래 한 줄), 원다현_tasks.md(10-1·10-2 메모)
 - 판단 근거: 0부터 시작하면 규칙(줄일 수 없음)에 그 수업 저장이 모두 막히므로, 잠깐 끊김은 다시 읽기로 넘기고 계속 끊기면 들어가지 않고 다시 불러오기를 보이게 함. 전체 브라우저 시험 16묶음·노드 47개 통과
+
+[2026-11-29 21:31]
+- 요청 요약: 8-7 학급 통계 체크
+- 수정한 파일: 원다현_tasks.md(8-7)
+- 판단 근거: 화면 숫자가 저장된 결과로 따로 계산한 값과 같음을 확인했고 사용자가 체크를 승인함
+
+[2026-11-29 21:34]
+- 요청 요약: Wi-Fi 상황은 확인하지 않기로 함 → 10-1·10-2 체크. 교사 화면 개선점 점검(편의성·드래그앤드롭·공유 업로드·구글 로그인·계정 선택·문제 글 한꺼번에 넣기)
+- 수정한 파일: 원다현_tasks.md(10-1·10-2)
+- 판단 근거: 코드와 체험 모드 화면 캡처로 점검하고, 명세에 없는 기능이라 고치기 전에 방안만 제안함
+
+[2026-11-29 22:29]
+- 요청 요약: 교사 화면 개선(여러 문제 한꺼번에 넣기·끌어다 놓기, 골라서 공유·가져오기, 로그인 안내, 작은 다듬기) → 공유는 그대로 두고 문제은행 날짜·과목·난이도·개념별 정리 추가 → 원스토어 배포 전 최종 점검
+- 수정한 파일: js/teacher/bulkParse.js·bulkImport.js·loginHelp.js(신규), bankRules.js, bankView.js, sharedView.js, questionBank.js, sharedBank.js, main.js, teacher.html, index.html(아이콘), css/teacher.css, assets/icon.png, .github/workflows/pages.yml, spec.md, 원다현_tasks.md(14-16~18), tests(bulkParse·bankSort·loginHelp 노드, bulk.test, import.test 필드, fake-sdk 자동 id)
+- 판단 근거: 서버·AI 없이(무료 요금제) 규칙 기반 나누기와 미리보기로 잘못 나뉜 문제를 저장 전에 보이게 함. 정리는 사용자 선택대로 과목·난이도·개념 + 넣은 날짜. 배포는 실행에 필요한 파일만 올리도록 해 tests/·prompt.txt가 공개되지 않게 함

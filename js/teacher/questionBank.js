@@ -20,7 +20,7 @@ export function watchMyQuestions(onChange, onError) {
 
 // fields: { subject, difficulty, learningConcept, question, choices, answer }
 export function addQuestion(fields) {
-  return addDoc(myQuestions(), { ...fields, source: 'teacher', updatedAt: serverTimestamp() });
+  return addDoc(myQuestions(), { ...fields, source: 'teacher', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }
 
 // source(처음 출처)는 바꾸지 않는다
@@ -43,9 +43,21 @@ export async function importDefaultQuestions(defaults) {
   let added = 0;
   defaults.forEach(({ id, ...fields }, i) => {
     if (exists[i]) return;
-    batch.set(refs[i], { ...fields, source: 'default', updatedAt: serverTimestamp() });
+    batch.set(refs[i], { ...fields, source: 'default', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     added += 1;
   });
   if (added > 0) await batch.commit();
   return { added, skipped: defaults.length - added };
+}
+
+// 여러 문제 한꺼번에 넣기 (2026-11-29): 일괄 쓰기 한 번에 최대 400개씩 나눠 저장한다 (Firestore 일괄 쓰기 한도 500)
+export async function addQuestions(list) {
+  for (let i = 0; i < list.length; i += 400) {
+    const batch = writeBatch(db);
+    list.slice(i, i + 400).forEach((fields) => {
+      batch.set(doc(myQuestions()), { ...fields, source: 'teacher', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    });
+    await batch.commit();
+  }
+  return list.length;
 }

@@ -398,3 +398,31 @@ h2.body-text, .page-title { font-size: 24px; font-weight: bold; color: var(--nav
   }
 }
 
+
+/* 여러 문제 한꺼번에 넣기 (2026-11-29): 붙여 넣기 칸 = 끌어다 놓는 곳(점선), 미리보기 표에서 고칠 줄은 빨강 */
+.bulk-drop { border: 2px dashed var(--line); border-radius: 10px; padding: 8px; background: var(--card); transition: border-color 0.15s, background 0.15s; }
+.bulk-drop.dragging { border-color: var(--navy); background: var(--navy-soft); }
+.bulk-text { width: 100%; height: auto; min-height: 220px; padding: 12px; resize: vertical; font-family: inherit; font-size: 15px; line-height: 1.6; border: none; background: transparent; }
+.bulk-text:focus { border: none; }
+.bulk-drop:focus-within { border-color: var(--good); border-style: solid; }
+.bulk-drop-hint { padding: 4px 12px 2px; }
+.bulk-file-label { cursor: pointer; text-decoration: underline; }
+.bulk-help ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.bulk-help summary { cursor: pointer; color: var(--navy); font-weight: bold; }
+.bulk-summary { font-weight: bold; color: var(--navy); }
+.bulk-table { font-size: 14px; }
+.bulk-table td { padding: 8px 10px; vertical-align: top; }
+.bulk-table tr.bulk-bad td { background: rgba(217, 54, 54, 0.08); }
+.bulk-table tr.bulk-bad td:last-child { color: var(--bad); font-weight: bold; }
+.bulk-table tr.bulk-dup td { color: var(--muted); }
+.bulk-table td:last-child { white-space: nowrap; }
+.inapp-guide { max-width: 420px; text-align: left; font-size: 15px; }
+.inapp-guide .button-row { margin-top: 8px; gap: 8px; }
+.inapp-guide a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* 골라서 공유·가져오기 (2026-11-29): 표 칸 안 체크 상자 + 표 위 한 줄 */
+.share-pick { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: middle; accent-color: var(--navy); cursor: pointer; }
+.share-bar { background: var(--navy-soft); border-radius: 10px; padding: 8px 12px; }
+.share-bar > .small-text { margin-right: 8px; font-weight: bold; color: var(--navy); }
+/* 문제은행 묶어 보기 머리줄 (2026-11-29) */
+.table tr.group-row td { background: var(--navy-soft); color: var(--navy); font-weight: bold; padding: 8px 16px; }
+.inapp-guide .btn { flex: 1; justify-content: center; white-space: nowrap; height: 40px; }

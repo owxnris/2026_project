@@ -1,0 +1,155 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<script type="importmap">
+{ "imports": {
+  "http://127.0.0.1:5599/js/firebase/sdk.js": "/__test/fake-sdk.js",
+  "http://127.0.0.1:5599/js/firebase/app.js": "/__test/fake-app.js"
+} }
+</script>
+<link rel="stylesheet" href="/css/teacher.css"></head>
+<body><main id="host"></main><pre id="out">running</pre>
+<script type="module">
+// 문제은행 '여러 문제 한꺼번에 넣기'(붙여 넣기·파일 끌어다 놓기·미리보기·저장)와 '골라서 공유', 공유 문제은행 '골라서 가져오기' (2026-11-29)
+const out = []; const log = (ok, msg) => out.push((ok ? 'PASS ' : 'FAIL ') + msg);
+try {
+  const html = await (await fetch('/teacher.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const bv = doc.getElementById('bank-view'); bv.hidden = false;
+  const sv = doc.getElementById('shared-view'); sv.hidden = false;
+  document.getElementById('host').append(bv, sv); document.body.append(doc.getElementById('confirm'));
+  const F = await import('/__test/fake-sdk.js');
+  const Q = await import('/js/teacher/questionBank.js');
+  const V = await import('/js/teacher/bankView.js');
+  const $ = (id) => document.getElementById(id);
+  const tick = (ms = 50) => new Promise((r) => setTimeout(r, ms));
+  const bankDocs = () => [...F.docs].filter(([p]) => p.startsWith('teachers/T1/questions/')).map(([, d]) => d);
+  const input = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event(id === 'bulk-text' || id === 'bulk-concept' ? 'input' : 'change')); };
+  const shared = []; // 골라서 공유한 문제 (가짜 저장소)
+  V.setupBank({
+    add: Q.addQuestion, addMany: Q.addQuestions, update: Q.updateQuestion, remove: Q.deleteQuestion, importDefaults: Q.importDefaultQuestions,
+    share: async (q) => { if (shared.length === 2) throw new Error('unavailable'); shared.push(q.id); await Q.updateQuestion(q.id, { sharedId: `s_${q.id}` }); },
+    reshare: async () => {},
+  });
+  V.showBankLoading();
+  const stop = Q.watchMyQuestions(V.setQuestions, V.showBankError);
+  await Q.addQuestion({ subject: '과학', difficulty: '하', learningConcept: '광합성', question: '이미 있는 문제?', choices: ['a', 'b', 'c', 'd'], answer: 0 });
+  await tick();
+
+  // ── 열기: 문제 추가 버튼과 함께 쓰지 않는다 ──
+  $('q-bulk-btn').click();
+  log(!$('bulk-form').hidden && $('q-add-btn').hidden && $('q-bulk-btn').hidden, 'bulk form opens, head buttons hidden');
+  log($('bulk-save-btn').disabled, 'save disabled while empty');
+
+  // ── 붙여 넣기: 시험지 글 (과목·난이도·개념은 위에서) ──
+  input('bulk-subject', '과학'); input('bulk-difficulty', '중'); input('bulk-concept', '광 합성');
+  input('bulk-text', `1. 광합성이 주로 일어나는 곳은?
+① 뿌리 ② 잎 ③ 줄기 ④ 꽃
+정답: ②
+2. 광합성에 필요한 기체는?
+1) 산소
+2) 이산화탄소
+3) 질소
+4) 수소
+정답: 2
+3. 보기가 셋뿐인 문제
+① 가 ② 나 ③ 다
+정답: ①
+4. 이미 있는 문제?
+① a ② b ③ c ④ d
+정답: ①`);
+  const prev = () => [...$('bulk-preview').querySelectorAll('tbody tr')];
+  log(prev().length === 4, `preview shows 4 rows (${prev().length})`);
+  log($('bulk-summary').textContent === '문제 4개를 찾았어요 · 저장할 수 있는 문제 2개 · 고칠 문제 1개(빨간 줄) · 이미 있는 문제 1개는 건너뛰어요', `summary (${$('bulk-summary').textContent})`);
+  log(prev()[2].className === 'bulk-bad' && prev()[2].cells[7].textContent.includes('보기 3개'), `bad row explains (${prev()[2].cells[7].textContent})`);
+  log(prev()[3].className === 'bulk-dup', 'duplicate row marked');
+  log(prev()[0].cells[3].textContent === '광합성' && prev()[0].cells[6].textContent === '② 잎', 'concept merged to existing 광합성, answer shown');
+  log($('bulk-save-btn').textContent === '2개 저장' && !$('bulk-save-btn').disabled, 'save button counts savable');
+
+  // 과목을 비우면 모두 고칠 문제
+  input('bulk-subject', '');
+  log($('bulk-save-btn').disabled && prev()[0].cells[7].textContent.includes('과목을 골라'), 'no subject -> cannot save');
+  input('bulk-subject', '과학');
+
+  $('bulk-save-btn').click(); await tick(150);
+  const saved = bankDocs().filter((d) => d.question.startsWith('광합성'));
+  log(saved.length === 2 && saved.every((d) => d.subject === '과학' && d.difficulty === '중' && d.learningConcept === '광합성' && d.source === 'teacher' && d.updatedAt), 'two questions saved with defaults, source teacher');
+  log(saved.find((d) => d.question === '광합성에 필요한 기체는?')?.answer === 1, 'answer index saved');
+  log(F.log.filter((l) => l[0] === 'commit').length === 1, 'saved in one batch');
+  log($('bulk-form').hidden && !$('q-add-btn').hidden && $('bank-notice').textContent === '문제 2개를 넣었어요 (넣지 않은 문제 2개)', `closed + notice (${$('bank-notice').textContent})`);
+
+  // ── 표 붙여 넣기 (엑셀·구글 시트, 9칸) ──
+  $('q-bulk-btn').click();
+  input('bulk-text', '과목\t난이도\t학습 개념\t문제\t보기1\t보기2\t보기3\t보기4\t정답\n수학\t하\t곱셈\t2×3은?\t5\t6\t7\t8\t2\n체조\t하\t뜀틀\t뜀틀?\t1\t2\t3\t4\t1');
+  log(prev().length === 2 && prev()[1].cells[7].textContent.includes("'체조'은(는) 없는 과목"), 'table paste: unknown subject flagged');
+  $('bulk-save-btn').click(); await tick(150);
+  log(bankDocs().some((d) => d.question === '2×3은?' && d.subject === '수학' && d.learningConcept === '곱셈' && d.answer === 1), 'table row saved with its own subject');
+
+  // ── 파일 끌어다 놓기: 문제은행 어디에 놓아도 열리고, EUC-KR CSV도 읽는다 ──
+  const eucKr = new Uint8Array([0xb9, 0xae, 0xc1, 0xa6]); // '문제' (EUC-KR)
+  const body = [...new TextEncoder().encode(',a,b,c,d,1\n')];
+  const csvBytes = new Uint8Array([...eucKr, ...body]); // 문제,a,b,c,d,1
+  const dt = new DataTransfer();
+  dt.items.add(new File([csvBytes], '문제.csv', { type: 'text/csv' }));
+  $('q-list').dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  log($('bulk-drop').classList.contains('dragging'), 'drag over bank view highlights drop area');
+  $('q-list').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  log(!$('bulk-form').hidden, 'drop on bank view opens bulk form');
+  // 파일 읽기는 실제 시간이 걸려 가상 시간 시험에서는 기다릴 수 없다 → 같은 함수의 약속(promise)을 직접 기다린다
+  const B = await import('/js/teacher/bulkImport.js');
+  const decoded = await B.readTextFile(dt.files[0]);
+  log(decoded.startsWith('문제,a,b'), `EUC-KR csv decoded (${decoded.slice(0, 8)})`);
+  const dt2 = new DataTransfer();
+  dt2.items.add(new File(['x'], '시험지.hwp'));
+  $('bulk-text').dispatchEvent(new DragEvent('drop', { dataTransfer: dt2, bubbles: true, cancelable: true }));
+  for (let i = 0; i < 60 && !$('bulk-error').textContent; i += 1) await tick(50);
+  log($('bulk-error').textContent.includes('.txt·.csv 파일만'), 'unsupported file -> notice');
+  $('bulk-cancel-btn').click();
+  log($('bulk-form').hidden && $('bulk-text').value === '', 'cancel clears and closes');
+
+  // ── 골라서 공유: 직접 만든 문제만 체크 상자 ──
+  await tick();
+  const boxes = () => [...$('q-list').querySelectorAll('.share-pick')];
+  const mineCount = bankDocs().filter((d) => d.source === 'teacher' && !d.sharedId).length;
+  log(!$('q-share-bar').hidden && boxes().length === mineCount, `share checkboxes for own unshared questions (${boxes().length}/${mineCount})`);
+  $('q-share-all-btn').click();
+  log($('q-share-count').textContent === `공유할 문제 ${mineCount}개 골랐어요`, 'select all visible');
+  $('q-share-many-btn').click(); await tick(200);
+  log(shared.length === 2 && $('bank-error').textContent.startsWith('2개는 올렸고, 나머지는 멈췄어요'), `partial failure reported (${$('bank-error').textContent})`);
+  log($('q-share-count').textContent === `공유할 문제 ${mineCount - 2}개 골랐어요`, 'shared ones removed from selection');
+  $('q-share-none-btn').click();
+  log($('q-share-count').textContent === '공유할 문제 0개 골랐어요' && $('q-share-many-btn').disabled, 'clear selection');
+
+  // ── 넣은 날짜·정렬·묶어 보기 ──
+  const qRows = () => [...$('q-list').querySelectorAll('tbody tr')];
+  log(qRows()[0].cells[6].textContent === `${new Date().getMonth() + 1}/${new Date().getDate()}`, `added date column (${qRows()[0].cells[6].textContent})`);
+  input('f-group', 'subject');
+  const groups = () => qRows().filter((r) => r.classList.contains('group-row'));
+  log(groups().map((r) => r.textContent).join('|') === '▾ 수학 · 1문제|▾ 과학 · 3문제', `grouped by subject in subject order (${groups().map((r) => r.textContent).join('|')})`);
+  log(qRows()[1].dataset.questionId && qRows()[2].classList.contains('group-row'), 'question rows sit under their group header');
+  groups()[1].click();
+  log(groups()[1].textContent === '▸ 과학 · 3문제' && qRows().length === 3, 'click header folds the group');
+  groups()[1].click();
+  input('f-group', '');
+  input('f-sort', 'old');
+  log(qRows()[0].cells[3].textContent === '이미 있는 문제?', 'oldest first');
+  input('f-sort', 'new'); input('f-date', 'today');
+  log(qRows().length === bankDocs().length, 'today filter keeps questions added today');
+
+  // ── 공유 문제은행: 골라서 가져오기 ──
+  const S = await import('/js/teacher/sharedView.js');
+  const items = ['x1', 'x2', 'x3'].map((id, i) => ({ id, ownerUid: i === 2 ? 'T1' : 'T9', authorName: '이웃 선생님', subject: '수학', difficulty: '하', learningConcept: '덧셈', question: `${id} 문제`, choices: ['1', '2', '3', '4'], answer: 0 }));
+  const mine = [];
+  S.setupSharedView({
+    watch: (cb) => { cb(items); return () => {}; }, getName: async () => '나', setName: async (n) => n,
+    importItem: async (it) => { mine.push({ origin: { sharedId: it.id } }); return {}; }, unshare: async () => {}, myQuestions: () => mine,
+  });
+  S.startShared('T1'); await tick();
+  const sBoxes = () => [...$('shared-list').querySelectorAll('.share-pick')];
+  log(!$('s-import-bar').hidden && sBoxes().length === 2, 'import checkboxes only for others\' questions');
+  $('s-import-all-btn').click();
+  $('s-import-many-btn').click(); await tick(150);
+  log(mine.length === 2 && $('shared-notice').textContent.startsWith('문제 2개를 내 문제은행으로 가져왔어요'), `imported 2 (${$('shared-notice').textContent})`);
+  log($('s-import-bar').hidden && sBoxes().length === 0, 'nothing left to import -> bar hidden');
+  stop();
+} catch (e) { out.push('ERROR ' + e.stack); }
+document.getElementById('out').textContent = out.join('\n');
+</script></body></html>

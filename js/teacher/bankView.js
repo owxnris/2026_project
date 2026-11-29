@@ -1,17 +1,23 @@
 // 문제은행 화면 (design.md 문제은행): 거르기 줄(과목·난이도·학습 개념·검색), 문제 표, 수정·삭제.
-// Firestore 저장 함수는 main.js에서 넘겨받는다 (store: { add, update, remove, importDefaults, share, reshare }).
+// Firestore 저장 함수는 main.js에서 넘겨받는다 (store: { add, addMany, update, remove, importDefaults, share, reshare }).
+// '여러 문제 한꺼번에 넣기'는 bulkImport.js
 import { reasonText } from '../firebase/errors.js';
 import {
   SUBJECTS, DIFFICULTIES, conceptFilterOptions, filterQuestions,
+  addedAt, DATE_RANGES, filterByDate, SORTS, sortQuestions, GROUPS, groupQuestions, dateLabel,
 } from './bankRules.js';
 import {
   setupBankForm, openForm, closeForm, isEditing, refreshConcepts,
 } from './bankForm.js';
 import { confirmDelete } from './confirmDialog.js';
 import { ShareError } from './sharedBank.js';
+import {
+  setupBulk, openBulk, closeBulk, isBulkOpen, refreshBulk,
+} from './bulkImport.js';
 
 const $ = (id) => document.getElementById(id);
-const COLUMNS = ['과목', '난이도', '학습 개념', '문제', '정답', '출처', '공유', ''];
+const COLUMNS = ['과목', '난이도', '학습 개념', '문제', '정답', '출처', '넣은 날짜', '공유', ''];
+const folded = new Set(); // 접은 묶음 (2026-11-29)
 
 // 출처: 직접 만든 문제 / 기본 문제 / 공유 문제은행에서 가져온 문제(작성자 공유 이름)
 function sourceText(q) {
@@ -24,6 +30,7 @@ let questions = [];
 let loaded = false;
 let store = null;
 let noticeTimer = null;
+const toShare = new Set(); // 골라서 공유할 내 문제 id (2026-11-29)
 
 function message(text, className) {
   const p = document.createElement('p');
@@ -77,6 +84,36 @@ async function onDelete(q) {
   }
 }
 
+// 고른 문제 한꺼번에 공유: 하나씩 올리고, 공유 이름이 없으면 바로 멈춘다
+async function onShareMany() {
+  const list = questions.filter((q) => toShare.has(q.id) && q.source === 'teacher' && !q.sharedId);
+  if (list.length === 0) return;
+  $('bank-error').textContent = '';
+  $('q-share-many-btn').disabled = true;
+  let done = 0;
+  try {
+    for (const q of list) {
+      await store.share(q);
+      toShare.delete(q.id);
+      done += 1;
+    }
+    showNotice(`문제 ${done}개를 공유 문제은행에 올렸어요`);
+  } catch (e) {
+    const why = e instanceof ShareError ? e.message : `공유하지 못했어요 (${reasonText(e)})`;
+    $('bank-error').textContent = done ? `${done}개는 올렸고, 나머지는 멈췄어요 — ${why}` : why;
+  } finally {
+    render();
+  }
+}
+
+function renderShareBar() {
+  const shareable = new Set(questions.filter((q) => q.source === 'teacher' && !q.sharedId).map((q) => q.id));
+  [...toShare].forEach((id) => { if (!shareable.has(id)) toShare.delete(id); });
+  $('q-share-bar').hidden = shareable.size === 0;
+  $('q-share-count').textContent = `공유할 문제 ${toShare.size}개 골랐어요`;
+  $('q-share-many-btn').disabled = toShare.size === 0;
+}
+
 async function onShare(q) {
   $('bank-error').textContent = '';
   try {
@@ -94,11 +131,12 @@ async function onShare(q) {
 
 function render() {
   if (!loaded) return;
+  renderShareBar();
   if (questions.length === 0) {
     message('아직 문제가 없어요. 문제 추가를 눌러 첫 문제를 만들어 보세요.', 'muted');
     return;
   }
-  const shown = filterQuestions(questions, currentFilter());
+  const shown = sortQuestions(filterByDate(filterQuestions(questions, currentFilter()), $('f-date').value), $('f-sort').value);
   if (shown.length === 0) {
     message('조건에 맞는 문제가 없어요. 거르기나 검색어를 바꿔 보세요.', 'muted');
     return;
@@ -113,10 +151,31 @@ function render() {
     head.appendChild(th);
   });
   const body = table.createTBody();
-  shown.forEach((q) => {
+  // 묶어 보기: 묶음 머리줄(이름 · n문제)을 누르면 접고 편다
+  const by = $('f-group').value;
+  const entries = []; // 묶음 머리줄과 문제 줄을 순서대로
+  groupQuestions(shown, by).forEach((g) => {
+    const open = !folded.has(`${by}\n${g.key}`);
+    if (by) entries.push({ head: g, open });
+    if (open) g.items.forEach((q) => entries.push({ q }));
+  });
+  entries.forEach(({ head: g, open, q }) => {
+    if (g) {
+      const head = body.insertRow();
+      head.className = 'group-row clickable';
+      const cell = head.insertCell();
+      cell.colSpan = COLUMNS.length;
+      cell.textContent = `${open ? '▾' : '▸'} ${g.label} · ${g.items.length}문제`;
+      head.addEventListener('click', () => {
+        const k = `${by}\n${g.key}`;
+        if (folded.has(k)) folded.delete(k); else folded.add(k);
+        render();
+      });
+      return;
+    }
     const row = body.insertRow();
     row.dataset.questionId = q.id;
-    [q.subject, q.difficulty, q.learningConcept, q.question, q.choices[q.answer], sourceText(q)].forEach((value) => {
+    [q.subject, q.difficulty, q.learningConcept, q.question, q.choices[q.answer], sourceText(q), dateLabel(addedAt(q))].forEach((value) => {
       row.insertCell().textContent = value ?? '';
     });
     // 공유 칸: 직접 만든 문제만 눈에 띄는 버튼. 이미 공유했으면 '공유됨' 표시와 '공유 갱신'(지금 내용으로 고치기)
@@ -129,6 +188,15 @@ function render() {
         badge.textContent = '✓ 공유됨';
         shareCell.append(badge);
       }
+      if (!q.sharedId) {
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.className = 'share-pick';
+        box.checked = toShare.has(q.id);
+        box.setAttribute('aria-label', '골라서 공유할 문제로 고르기');
+        box.addEventListener('change', () => { if (box.checked) toShare.add(q.id); else toShare.delete(q.id); renderShareBar(); });
+        shareCell.append(box);
+      }
       const b = document.createElement('button');
       b.type = 'button';
       b.className = q.sharedId ? 'btn small' : 'btn small share-btn';
@@ -138,8 +206,8 @@ function render() {
       shareCell.append(b);
     } else {
       // 버튼이 없는 이유를 그 자리에 적는다 (기본 문제는 모든 선생님이 이미 불러올 수 있고, 가져온 문제는 원래 작성자 것)
-      shareCell.textContent = q.source === 'shared' ? '가져온 문제' : '직접 만든 문제만';
-      shareCell.title = '직접 만든 문제(문제 추가로 만든 문제)만 공유할 수 있어요';
+      shareCell.textContent = q.source === 'shared' ? '가져온 문제' : '—';
+      shareCell.title = q.source === 'shared' ? '가져온 문제는 원래 작성자 것이라 다시 공유하지 않아요' : '기본 문제는 모든 선생님이 이미 불러올 수 있어 공유하지 않아요';
       shareCell.classList.add('muted', 'share-none');
     }
     const actionsCell = row.insertCell();
@@ -174,6 +242,7 @@ export function setQuestions(list) {
   loaded = true;
   fillConceptFilter();
   refreshConcepts();
+  refreshBulk();
   render();
 }
 
@@ -191,6 +260,7 @@ export function showBankError(error) {
 // 로그아웃할 때: 양식을 닫고 목록을 비운다
 export function resetBank() {
   closeForm();
+  if (isBulkOpen()) closeBulk();
   questions = [];
   loaded = false;
   $('q-list').replaceChildren();
@@ -205,16 +275,37 @@ export function setupBank(bankStore) {
   $('f-difficulty').addEventListener('change', render);
   $('f-concept').addEventListener('change', render);
   $('f-keyword').addEventListener('input', render);
+  $('f-date').replaceChildren(...DATE_RANGES.map(([v, t]) => new Option(t, v)));
+  $('f-sort').replaceChildren(...SORTS.map(([v, t]) => new Option(t, v)));
+  $('f-group').replaceChildren(...GROUPS.map(([v, t]) => new Option(t, v)));
+  ['f-date', 'f-sort', 'f-group'].forEach((id) => $(id).addEventListener('change', render));
 
   setupBankForm(() => questions, {
     add: (fields) => store.add(fields),
     update: (id, fields) => store.update(id, fields),
     onSaved: showNotice,
-    onToggle: (open) => { $('q-add-btn').hidden = open; },
+    onToggle: (open) => { $('q-add-btn').hidden = open; $('q-bulk-btn').hidden = open; },
+  });
+  setupBulk(() => questions, {
+    addMany: (list) => store.addMany(list),
+    onSaved: showNotice,
+    onToggle: (open) => { $('q-add-btn').hidden = open; $('q-bulk-btn').hidden = open; },
+  });
+  $('q-bulk-btn').addEventListener('click', () => {
+    $('bank-error').textContent = '';
+    closeForm();
+    openBulk();
   });
   $('q-import-btn').addEventListener('click', onImportDefaults);
+  $('q-share-many-btn').addEventListener('click', onShareMany);
+  $('q-share-all-btn').addEventListener('click', () => {
+    filterQuestions(questions, currentFilter()).filter((q) => q.source === 'teacher' && !q.sharedId).forEach((q) => toShare.add(q.id));
+    render();
+  });
+  $('q-share-none-btn').addEventListener('click', () => { toShare.clear(); render(); });
   $('q-add-btn').addEventListener('click', () => {
     $('bank-error').textContent = '';
+    if (isBulkOpen()) closeBulk();
     openForm();
   });
 }

@@ -2,12 +2,13 @@
 import { reasonText } from '../firebase/errors.js';
 import { isConfigured } from '../firebase/app.js';
 import { watchTeacher, login, logout } from './auth.js';
+import { setupLoginHelp } from './loginHelp.js';
 import { createClass, watchMyClasses } from './classes.js';
 import { renderClassList, showClassListLoading, showClassListError } from './classList.js';
 import { showView, hideAllViews, setupMenu } from './nav.js';
 import { openClassDetail, setupClassDetail, backToActivities } from './classDetail.js';
 import {
-  watchMyQuestions, addQuestion, updateQuestion, deleteQuestion, importDefaultQuestions,
+  watchMyQuestions, addQuestion, addQuestions, updateQuestion, deleteQuestion, importDefaultQuestions,
 } from './questionBank.js';
 import {
   setupBank, setQuestions, showBankLoading, showBankError, resetBank,
@@ -86,6 +87,7 @@ const ERROR_TEXT = {
   // 지금 연 주소(호스트)를 그대로 보여 줘서 무엇을 추가할지 바로 알 수 있게 한다 (Live Server는 보통 127.0.0.1)
   'auth/unauthorized-domain': `이 주소(${location.hostname})는 로그인이 허용되지 않았어요. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인 → '도메인 추가'에 ${location.hostname} 을(를) 넣어 주세요.`,
   'auth/operation-not-allowed': 'Google 로그인이 꺼져 있어요. Firebase 콘솔 → Authentication에서 켜 주세요.',
+  'auth/popup-blocked': '로그인 창(팝업)이 막혔어요. 주소창 오른쪽의 팝업 차단 표시를 눌러 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.',
 };
 
 function showError(msg) {
@@ -120,7 +122,7 @@ if (!isConfigured) {
   setupMenu();
   setupClassDetail();
   setupBank({
-    add: addQuestion, update: updateQuestion, remove: deleteQuestion, importDefaults: importDefaultQuestions,
+    add: addQuestion, addMany: addQuestions, update: updateQuestion, remove: deleteQuestion, importDefaults: importDefaultQuestions,
     share: shareQuestion, reshare: updateSharedFrom,
   });
   setupActivityTab({ create: createActivity, update: updateActivity, watch: watchActivities }, openActivityView);
@@ -140,6 +142,7 @@ if (!isConfigured) {
     watch: watchShared, getName: getShareName, setName: setShareName, importItem: importShared, unshare, myQuestions: () => myQuestions,
   });
   watchTeacher(show);
+  setupLoginHelp();
   $('login-btn').addEventListener('click', async () => {
     showError('');
     try {

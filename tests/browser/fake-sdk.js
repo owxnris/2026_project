@@ -6,7 +6,7 @@ const listeners = new Set();
 function emit() { listeners.forEach((fn) => fn()); }
 export const serverTimestamp = () => ({ __ts: Date.now(), toMillis() { return this.__ts; } });
 export function collection(db, ...segs) { return { path: segs.join('/') }; }
-export function doc(col, id) { return { path: `${col.path}/${id}`, id }; }
+export function doc(col, id = `auto${++auto}`) { return { path: `${col.path}/${id}`, id }; } // id 없이 부르면 자동 번호 (일괄 쓰기 새 문서)
 export async function getDoc(ref) { log.push(['get', ref.path]); return { exists: () => docs.has(ref.path), data: () => docs.get(ref.path) }; }
 export async function addDoc(col, data) { const id = `auto${++auto}`; docs.set(`${col.path}/${id}`, data); log.push(['add', id]); emit(); return { id }; }
 export async function updateDoc(ref, data) { docs.set(ref.path, { ...docs.get(ref.path), ...data }); log.push(['update', ref.path]); emit(); }

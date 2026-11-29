@@ -68,3 +68,63 @@ export function filterQuestions(questions, filter) {
     && (!filter.concept || conceptFilterValue(q.subject, q.learningConcept) === filter.concept)
     && (!keyword || q.question.toLowerCase().includes(keyword)));
 }
+
+// ── 넣은 날짜·정렬·묶어 보기 (2026-11-29) ──
+// 넣은 시각: createdAt(이날부터 저장), 없으면(예전 문제) 마지막으로 고친 시각
+export function addedAt(q) {
+  return q.createdAt?.toMillis?.() ?? q.updatedAt?.toMillis?.() ?? 0;
+}
+
+export const DATE_RANGES = [['', '전체'], ['today', '오늘'], ['7', '최근 7일'], ['30', '최근 30일']];
+// range: '' | 'today' | '7' | '30'. now: 지금 시각(ms)
+export function filterByDate(questions, range, now = Date.now()) {
+  if (!range) return questions;
+  const d = new Date(now);
+  const from = range === 'today'
+    ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+    : now - Number(range) * 24 * 60 * 60 * 1000;
+  return questions.filter((q) => addedAt(q) >= from);
+}
+
+export const SORTS = [['new', '최근 넣은 순'], ['old', '오래된 순'], ['subject', '과목·개념 순']];
+export function sortQuestions(questions, order) {
+  const list = [...questions];
+  if (order === 'old') return list.sort((a, b) => addedAt(a) - addedAt(b));
+  if (order === 'subject') {
+    return list.sort((a, b) => SUBJECTS.indexOf(a.subject) - SUBJECTS.indexOf(b.subject)
+      || a.learningConcept.localeCompare(b.learningConcept, 'ko')
+      || DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty)
+      || addedAt(b) - addedAt(a));
+  }
+  return list.sort((a, b) => addedAt(b) - addedAt(a));
+}
+
+// 날짜 글: '2026. 11. 29.' 대신 짧게 '11/29' (올해가 아니면 '2025/11/29')
+export function dateLabel(ms, now = Date.now()) {
+  if (!ms) return '—';
+  const d = new Date(ms);
+  const md = `${d.getMonth() + 1}/${d.getDate()}`;
+  return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}/${md}`;
+}
+
+export const GROUPS = [['', '묶지 않음'], ['subject', '과목별'], ['concept', '학습 개념별'], ['difficulty', '난이도별'], ['date', '넣은 날짜별']];
+// 정렬된 목록을 순서를 지키며 묶는다: [{ key, label, items }]
+export function groupQuestions(questions, by, now = Date.now()) {
+  if (!by) return [{ key: '', label: '', items: questions }];
+  const keyOf = {
+    subject: (q) => q.subject,
+    concept: (q) => `${q.subject} · ${q.learningConcept}`,
+    difficulty: (q) => `난이도 ${q.difficulty}`,
+    date: (q) => dateLabel(addedAt(q), now),
+  }[by];
+  const groups = new Map();
+  questions.forEach((q) => {
+    const k = keyOf(q);
+    if (!groups.has(k)) groups.set(k, { key: k, label: k, items: [] });
+    groups.get(k).items.push(q);
+  });
+  const list = [...groups.values()];
+  if (by === 'difficulty') list.sort((a, b) => DIFFICULTIES.indexOf(a.items[0].difficulty) - DIFFICULTIES.indexOf(b.items[0].difficulty));
+  if (by === 'subject') list.sort((a, b) => SUBJECTS.indexOf(a.key) - SUBJECTS.indexOf(b.key));
+  return list;
+}

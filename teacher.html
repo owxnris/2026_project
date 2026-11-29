@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>던전 대시 - 교사 플랫폼</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="css/teacher.css">
   <script>
     // 체험 모드: ?demo=1로 들어오면 이 브라우저는 체험 모드 — 실제 Firebase 대신 js/demo/sdk.js(이 브라우저 안의 저장소)를 쓴다.
@@ -50,6 +51,14 @@
     <section id="login-view" class="center">
       <h1 class="big-text">던전 대시</h1>
       <p class="small-text">DUNGEON DASH · 교사 플랫폼</p>
+      <div class="share-hint inapp-guide" id="inapp-guide" hidden>
+        <b><span id="inapp-name"></span> 안에서 열렸어요.</b> 여기서는 Google이 로그인을 막아요.<br>
+        Chrome·Safari 같은 브라우저에서 이 주소를 열어 주세요.
+        <div class="button-row">
+          <a class="btn small" id="inapp-open" hidden>기본 브라우저로 열기</a>
+          <button class="btn small" id="inapp-copy" type="button">주소 복사</button>
+        </div>
+      </div>
       <button class="btn primary" id="login-btn">Google로 로그인</button>
       <a class="small-text muted" href="index.html">← 학생 참여 화면으로</a>
       <a class="small-text demo-link" href="teacher.html?demo=1">로그인 없이 체험해 보기 →</a>
@@ -319,6 +328,7 @@
         <span class="small-text notice" id="bank-notice"></span>
         <div class="head-buttons">
           <button class="btn primary" id="q-add-btn" type="button">문제 추가</button>
+          <button class="btn" id="q-bulk-btn" type="button">여러 문제 한꺼번에 넣기</button>
           <button class="btn" id="q-import-btn" type="button">기본 문제 불러오기</button>
         </div>
       </div>
@@ -371,6 +381,47 @@
         </div>
       </form>
 
+      <section id="bulk-form" class="q-form" hidden>
+        <p class="body-text">여러 문제 한꺼번에 넣기</p>
+        <p class="share-hint">📋 시험지 글이나 엑셀·구글 시트 표를 그대로 <b>붙여 넣거나</b>, .txt·.csv 파일을 아래 칸에 <b>끌어다 놓으세요</b>. 문제마다 보기 4개와 정답이 있으면 알아서 나눠요. <a href="#" id="bulk-example">예시 넣어 보기</a></p>
+        <div class="form-row">
+          <label class="field">
+            <span class="small-text">과목</span>
+            <select class="input" id="bulk-subject"></select>
+          </label>
+          <label class="field">
+            <span class="small-text">난이도</span>
+            <select class="input" id="bulk-difficulty"></select>
+          </label>
+          <label class="field">
+            <span class="small-text">학습 개념</span>
+            <input class="input" id="bulk-concept" type="text" autocomplete="off" list="bulk-concepts" placeholder="예: 광합성">
+            <datalist id="bulk-concepts"></datalist>
+          </label>
+        </div>
+        <p class="small-text muted">모든 문제에 같이 들어가요. 표에 과목·난이도·학습 개념 칸이 있으면(9칸) 그 값을 써요.</p>
+        <div class="bulk-drop" id="bulk-drop">
+          <textarea class="input bulk-text" id="bulk-text" rows="10" spellcheck="false" aria-label="문제 글 붙여 넣기"></textarea>
+          <p class="small-text muted bulk-drop-hint">여기에 붙여 넣기 · 파일 끌어다 놓기 · <label class="link-btn bulk-file-label">파일 고르기<input type="file" id="bulk-file" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden></label></p>
+        </div>
+        <details class="small-text bulk-help">
+          <summary>알아보는 형식</summary>
+          <ul>
+            <li>시험지 글: 문제 줄(번호는 있어도 없어도 돼요) → 보기 4개 → <b>정답: ②</b> (답: 3, 정답은 잎 도 돼요)</li>
+            <li>보기 표시: ① / 1) / (1) / 1. / ㄱ. / 가) / a) — 한 줄에 몰아 써도 돼요. 정답 줄 대신 보기 끝에 <b>*</b> 또는 <b>(정답)</b>을 붙여도 돼요</li>
+            <li>표(엑셀·구글 시트에서 복사, CSV): <b>문제, 보기1~4, 정답</b> 6칸 또는 <b>과목, 난이도, 학습 개념, 문제, 보기1~4, 정답</b> 9칸. 첫 줄이 제목 줄이면 건너뛰어요</li>
+            <li>엑셀(.xlsx)·한글·PDF 파일은 읽지 못해요 — 내용을 복사해서 붙여 넣어 주세요</li>
+          </ul>
+        </details>
+        <p class="small-text bulk-summary" id="bulk-summary"></p>
+        <div id="bulk-preview" class="picker"></div>
+        <p class="small-text error" id="bulk-error"></p>
+        <div class="button-row">
+          <button class="btn primary" id="bulk-save-btn" type="button" disabled>저장</button>
+          <button class="btn" id="bulk-cancel-btn" type="button">취소</button>
+        </div>
+      </section>
+
       <div class="filter-row">
         <label class="field">
           <span class="small-text">과목</span>
@@ -388,6 +439,26 @@
           <span class="small-text">문제 내용 검색</span>
           <input class="input" id="f-keyword" type="search" autocomplete="off" placeholder="문제 글로 찾기">
         </label>
+      </div>
+      <div class="filter-row">
+        <label class="field">
+          <span class="small-text">넣은 날짜</span>
+          <select class="input" id="f-date"></select>
+        </label>
+        <label class="field">
+          <span class="small-text">정렬</span>
+          <select class="input" id="f-sort"></select>
+        </label>
+        <label class="field">
+          <span class="small-text">묶어 보기</span>
+          <select class="input" id="f-group"></select>
+        </label>
+      </div>
+      <div class="bulk-row share-bar" id="q-share-bar" hidden>
+        <span class="small-text" id="q-share-count"></span>
+        <button class="btn small" id="q-share-all-btn" type="button">보이는 내 문제 모두 고르기</button>
+        <button class="btn small" id="q-share-none-btn" type="button">모두 빼기</button>
+        <button class="btn small share-btn" id="q-share-many-btn" type="button" disabled>골라서 공유</button>
       </div>
       <p class="small-text error" id="bank-error"></p>
       <div id="q-list"></div>
@@ -420,6 +491,12 @@
         </label>
       </div>
       <p class="small-text error" id="shared-error"></p>
+      <div class="bulk-row share-bar" id="s-import-bar" hidden>
+        <span class="small-text" id="s-import-count"></span>
+        <button class="btn small" id="s-import-all-btn" type="button">보이는 문제 모두 고르기</button>
+        <button class="btn small" id="s-import-none-btn" type="button">모두 빼기</button>
+        <button class="btn small share-btn" id="s-import-many-btn" type="button" disabled>골라서 가져오기</button>
+      </div>
       <div id="shared-list"></div>
     </section>
   </main>

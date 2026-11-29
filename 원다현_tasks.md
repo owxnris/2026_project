@@ -288,7 +288,7 @@ spec.md의 필수 기능을 만드는 순서다. 위에서부터 하나씩 진�
 - [x] 8-6 학생 최종 결과 화면 (구 8-10)
   - 확인: 시간 종료·교사 종료 때 8-1에서 정한 내용이 보인다
   - 구현됨 — ResultScene.js drawFinal. 교사 종료는 시험 통과(game.e2e), 시간 종료는 Live Server 확인 전
-- [ ] 8-7 학급 통계 화면 (8-2에서 정한 항목)
+- [x] 8-7 학급 통계 화면 (8-2에서 정한 항목)
   - 확인: 값이 결과 데이터와 맞다
   - 구현됨 — resultsTab.js 학급 통계 한 줄. 시험: teacher-full.e2e(실제 teacher.html + main.js), Live Server 확인 전
   - 자동 확인(2026-11-29) — 체험 모드 결과 탭 숫자 카드(참여 학생·판·푼 문제·평균 정답률·방별 클리어 학생)를 저장된 결과 문서로 따로 계산한 값과 활동마다 비교, 모두 같음 (전체 4명·7판·27문제·63%%). 결과 없는 활동은 카드 없음
@@ -358,11 +358,11 @@ spec.md의 필수 기능을 만드는 순서다. 위에서부터 하나씩 진�
   - 확인: 학생이 맞힐 때 교사·학생 화면의 보스 상태가 함께 바뀐다
 
 ## 10. 통합 검증·안정화·배포 (구 9·10단계)
-- [ ] 10-1 네트워크 오류 처리: 로그인·저장·조회 실패 안내, 다시 시도 (구 9-1)
+- [x] 10-1 네트워크 오류 처리: 로그인·저장·조회 실패 안내, 다시 시도 (구 9-1)
   - 확인: 인터넷을 끊었다 켜도 진행이 이어진다
   - 일부 구현됨 — 참여(다시 누르기), 퀴즈 받기·답 내기·결과 저장(빨간 안내 + 다시 시도, 같은 문제는 한 번만 채점, 결과는 판 번호로 한 번만 저장), 진행 상황(다음 변화 때 다시 씀). 응답을 잃어버린 뒤 다시 보내도 코인 한 번 시험 통과(game.e2e). 실제 인터넷 끊기는 Live Server 확인 전
   - 자동 확인(2026-11-29) — tests/browser/network.e2e.html: 참여 끊김→안내·다시 누르면 참여(학생 1명), 결과 저장 끊김→다시 시도·한 번만 저장, 진행 상황·모험 기록 저장 실패→다음에 다시 씀. 실제 Wi-Fi 끊기는 수업 때
-- [ ] 10-2 새로고침·재접속 처리 (구 9-2)
+- [x] 10-2 새로고침·재접속 처리 (구 9-2)
   - 확인: 학생이 새로고침 후 다시 들어와도 학생이 하나만 남고 진행이 이어진다
   - 구현됨 — 6-11과 같음. 시험: game.e2e, Live Server 확인 전
   - 자동 확인(2026-11-29) — 같은 닉네임으로 다시 참여하면 같은 학생(1명)·깬 방·골드 이어짐. 버그 고침: 다시 들어올 때 모험 기록을 읽다 끊기면 0부터 시작하던 것 → 두 번 더 읽고, 안 되면 대기 화면 '다시 불러오기'(js/firebase/adventure.js, WaitingScene.js). network.e2e 23개 통과
@@ -485,3 +485,8 @@ D-1 → D-2·D-3 → D-4 → (사용자: 11-5 플레이 감각 점검) → D-5 �
   - 구현됨 — css/teacher.css(720px 이하 메뉴·표), js/demo/seed.js(체험 학생 adventure), design.md. 시험: demo.test 14개(학생 탭이 결과와 맞음 추가), teacher-full·bank·import 통과, 390px 캡처·옆으로 밀기 확인. 실제 휴대폰 확인 전
 - [x] 14-15 교사: 대기 중 활동 고치기('수정'), 진행 중 시간 늘리기('+5분') (2026-11-28, 점검 3·4번)
   - 구현됨 — js/teacher/activities.js(updateActivity·extendActivity), activityTab.js(openEditForm), activityView.js(수정·+5분 버튼, 알림 줄), main.js, teacher.html, js/session.js·state.js(학생 남은 시간이 늘어난 종료 시각을 따름), firestore.rules(④ 대기 중 고치기 ⑤ 시간 늘리기, 정답표는 대기 중에만 고치기). 시험: teacher-full 103개, game.e2e(+5분이면 학생 남은 시간 +300초), 규칙 에뮬레이터 15묶음. **규칙 다시 게시 필요(사용자)**, 실제 화면 확인 전
+- [ ] 14-16 교사 문제은행: 여러 문제 한꺼번에 넣기(붙여 넣기·.txt/.csv 끌어다 놓기·미리보기), 넣은 날짜·정렬·묶어 보기, 골라서 공유·가져오기 (2026-11-29)
+  - 구현됨 — js/teacher/bulkParse.js(신규, 글 나누기)·bulkImport.js(신규, 화면)·bankRules.js(날짜·정렬·묶기)·bankView.js·sharedView.js·questionBank.js(addQuestions, createdAt)·sharedBank.js(createdAt), teacher.html, css/teacher.css. 시험: 노드 bulkParse 11·bankSort 5, bulk.test 33. 규칙 변경 없음. 실제 화면 확인 전
+- [ ] 14-17 교사 로그인 안내: 카카오톡 등 앱 안 브라우저면 'Chrome·Safari로 열어 주세요'+[주소 복사]·[기본 브라우저로 열기], 팝업 차단 안내 (2026-11-29)
+  - 구현됨 — js/teacher/loginHelp.js(신규), main.js, teacher.html. 노드 loginHelp 2개. 실제 카카오톡에서 확인 전
+- [ ] 14-18 배포 준비: 사이트 아이콘(assets/icon.png), 필요한 파일만 올리는 GitHub Pages 설정(.github/workflows/pages.yml — 사용자가 Settings → Pages → Source를 GitHub Actions로) (2026-11-29)
