@@ -5,6 +5,7 @@ import { auth } from '/__test/e2e-app.js';
 export const docs = new Map();
 export const loseWriteOnce = new Set(); // 경로 일부 문자열: 그 경로 쓰기는 저장한 뒤 응답만 잃은 것처럼 한 번 실패 (네트워크 끊김)
 export const failReadOnce = new Set(); // 경로 일부 문자열: 그 경로 읽기는 한 번 실패
+export const failWriteOnce = new Set(); // 경로 일부 문자열: 그 경로 쓰기는 저장되지 않고 한 번 실패 (보내기 전에 끊김)
 export const readLog = []; // 앱이 읽은 문서 [path, data]
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn());
@@ -63,6 +64,7 @@ export async function getDoc(ref) {
 }
 export async function getDocs(t) { return { docs: colDocs(t) }; }
 export async function setDoc(ref, data) {
+  if (takeFlag(failWriteOnce, ref.path)) throw netErr();
   if (ref.path.includes('/results/') && docs.has(ref.path)) throw denied(); // 결과는 만들기만 된다
   docs.set(ref.path, resolve(data)); emit();
   if (takeFlag(loseWriteOnce, ref.path)) throw netErr();

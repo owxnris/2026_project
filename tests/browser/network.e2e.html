@@ -1,0 +1,130 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<script type="importmap">
+{ "imports": {
+  "http://127.0.0.1:5599/js/firebase/sdk.js": "/__test/e2e-sdk.js",
+  "http://127.0.0.1:5599/js/firebase/app.js": "/__test/e2e-app.js"
+} }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<style>html,body{margin:0;background:#1B1F2A}#game{width:960px;height:540px}</style></head>
+<body><div id="game"></div><pre id="out">running</pre>
+<script type="module">
+// 10-1 네트워크 오류·10-2 새로고침(다시 참여): 실제 장면·모듈에 가짜 저장소로 끊김을 흉내 낸다
+var out = []; window.addEventListener('unhandledrejection', (e) => out.push('REJ ' + (e.reason?.stack || e.reason)));
+const log = (ok, msg) => out.push((ok ? 'PASS ' : 'FAIL ') + msg);
+const tick = (ms = 50) => new Promise((r) => setTimeout(r, ms));
+async function waitFor(fn, ms = 5000) { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch {} await tick(30); } return false; }
+try {
+  const F = await import('/__test/e2e-sdk.js');
+  const A = await import('/__test/e2e-app.js');
+  const T = await import('/js/teacher/activities.js');
+  const quiz = await import('/js/quiz.js');
+  const student = await import('/js/firebase/student.js');
+  const adventure = await import('/js/firebase/adventure.js');
+  const progress = await import('/js/progress.js');
+  const put = (p, v) => F.docs.set(p, v);
+  const QS = [
+    { id: 'q1', subject: '수학', difficulty: '하', learningConcept: '곱셈', question: '2×3', choices: ['5', '6', '7', '8'] },
+    { id: 'q2', subject: '과학', difficulty: '하', learningConcept: '광합성', question: '광합성 장소', choices: ['뿌리', '잎', '줄기', '꽃'] },
+  ];
+  const KEY = { q1: 1, q2: 1 };
+  put('classes/C1', { ownerUid: 'T1', name: '1반', joinCode: '123456' });
+  put('joinCodes/123456', { classId: 'C1', ownerUid: 'T1' });
+  put('classes/C1/activities/A1', { title: '1차', totalTimeSec: 600, status: 'waiting', startAt: null, endAt: null, questions: QS });
+  put('classes/C1/activities/A1/answerKey/main', { answers: KEY });
+
+  const { COLORS, LAYOUT, PHYS } = await import('/js/config.js');
+  const scenes = await Promise.all(['Boot', 'Start', 'Join', 'Waiting', 'WorldMap', 'Quiz', 'Shop', 'Dungeon', 'Result'].map((n) => import(`/js/scenes/${n}Scene.js`).then((m) => m.default)));
+  const { state } = await import('/js/state.js');
+  const { session } = await import('/js/session.js');
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS, parent: 'game', width: LAYOUT.W, height: LAYOUT.H, backgroundColor: COLORS.bg,
+    fps: { forceSetTimeOut: true, target: 60 }, dom: { createContainer: true },
+    physics: { default: 'arcade', arcade: { gravity: { y: PHYS.GRAVITY } } }, scene: scenes,
+  });
+  const active = (k) => game.scene.isActive(k);
+  const S = (k) => game.scene.getScene(k);
+  const students = () => [...F.docs.keys()].filter((p) => /^classes\/C1\/students\/[^/]+$/.test(p));
+  const results = () => [...F.docs].filter(([p]) => p.startsWith('classes/C1/results/')).map(([, v]) => v);
+
+  // ── 10-1 참여하다 끊김 → 빨간 안내 → 다시 누르면 참여 ──
+  await waitFor(() => active('Start'));
+  S('Start').scene.start('Join');
+  await waitFor(() => active('Join'));
+  const J = S('Join');
+  F.failReadOnce.add('joinCodes/123456');
+  J.code.el.value = '123456'; J.nick.el.value = '하늘'; await J.submit();
+  log(J.error.text.startsWith('참여하지 못했어요 — 인터넷 연결을 확인하고 다시 눌러 주세요'), `10-1 join offline -> red notice (${J.error.text})`);
+  log(active('Join') && students().length <= 1, '10-1 still on join screen');
+  J.submit();
+  log(await waitFor(() => active('Waiting')), '10-1 press again -> joined');
+  log(students().length === 1, `10-1 one student doc after retry (${students().length})`);
+  const uid = A.auth.currentUser.uid;
+
+  // ── 10-1 결과 저장이 끊김(저장 안 됨) → 빨간 안내 + 다시 시도 → 한 번만 저장 ──
+  await T.startActivity('C1', 'A1');
+  await waitFor(() => active('WorldMap'));
+  await quiz.beginRun(0);
+  const it = await quiz.nextQuestion('entry');
+  await quiz.submitAnswer(it, KEY[it.question.id]);
+  const r0 = results().length;
+  F.failWriteOnce.add('classes/C1/results/');
+  game.scene.getScenes(true).forEach((s) => { if (s.scene.key !== 'Result') s.scene.stop(); });
+  game.scene.start('Result', { mode: 'timeout' });
+  const R = () => S('Result');
+  log(await waitFor(() => R().saveItems?.length === 2), '10-1 result save offline -> retry button');
+  log(R().saveItems[0].text.startsWith('결과를 저장하지 못했어요'), `10-1 red notice (${R().saveItems[0].text})`);
+  log(results().length === r0, '10-1 nothing saved yet');
+  await R().save('failed', { abilities: { dash: 0, shield: false, doubleJump: false }, coinsSpent: 0, dashesUsed: 0, hits: 0, falls: 0, clearSec: null });
+  log(results().length === r0 + 1 && R().saveItems[0].text === '결과를 저장했어요', `10-1 retry -> saved once (${R().saveItems[0].text})`);
+  await R().save('failed', { abilities: { dash: 0, shield: false, doubleJump: false }, coinsSpent: 0, dashesUsed: 0, hits: 0, falls: 0, clearSec: null });
+  log(results().length === r0 + 1, '10-1 pressing retry again does not save twice');
+
+  // ── 10-1 진행 상황 쓰기가 끊김 → 다음 변화 때 다시 쓴다 ──
+  const pPath = `classes/C1/activities/A1/progress/${uid}`;
+  F.failWriteOnce.add(pPath);
+  state.coins = 77;
+  progress.reportProgress(2);
+  await tick(200);
+  log(F.docs.get(pPath)?.coins !== 77, '10-1 progress write lost while offline');
+  progress.reportProgress(3);
+  await tick(200);
+  log(F.docs.get(pPath)?.coins === 77 && F.docs.get(pPath)?.currentDungeon === 3, '10-1 next change rewrites latest progress');
+
+  // ── 10-1 모험 기록 쓰기가 끊김 → 다음 저장 때 다시 쓴다 ──
+  const aPath = `classes/C1/adventure/${uid}`;
+  F.failWriteOnce.add(aPath);
+  await adventure.saveAdventure({ clearedCount: 2, gold: 40 });
+  log(F.docs.get(aPath)?.clearedCount !== 2, '10-1 adventure write lost while offline');
+  await adventure.saveAdventure({ clearedCount: 2, gold: 40 });
+  log(F.docs.get(aPath)?.clearedCount === 2 && F.docs.get(aPath)?.gold === 40, '10-1 same save again -> written (not skipped as unchanged)');
+
+  // ── 10-2 새로고침: 같은 기기(같은 익명 사용자)·같은 닉네임으로 다시 참여 ──
+  const again = await student.joinClass('123456', '하늘');
+  log(A.auth.currentUser.uid === uid && students().length === 1, `10-2 rejoin same nickname -> same student, still one (${students().length})`);
+  log(again.nickname === '하늘' && again.classId === 'C1', '10-2 rejoin returns same class');
+  const adv = await adventure.loadAdventure();
+  log(adv.clearedCount === 2 && adv.gold === 40, `10-2 adventure continues (rooms ${adv.clearedCount}, gold ${adv.gold})`);
+  log((await progress.loadClearedCount()) === F.docs.get(pPath).clearedCount, '10-2 progress cleared count reloads');
+
+  // ── 10-2 새로고침 직후 모험 기록을 읽다 끊김: 한 번이면 다시 읽어 이어 간다 ──
+  F.failReadOnce.add(aPath);
+  const adv1 = await adventure.loadAdventure();
+  log(adv1.clearedCount === 2 && adv1.gold === 40, `10-2 adventure read fails once -> retried, continues (rooms ${adv1.clearedCount}, gold ${adv1.gold})`);
+
+  // 계속 끊기면 0부터 시작하지 않고 대기 화면에 빨간 안내 + '다시 불러오기', 활동에 들어가지 않는다
+  ['classes/C1/adventure/', `adventure/${uid}`, aPath].forEach((k) => F.failReadOnce.add(k));
+  state.gold = 0;
+  game.scene.getScenes(true).forEach((s) => s.scene.stop());
+  game.scene.start('Waiting');
+  const W = () => S('Waiting');
+  log(await waitFor(() => W().advItems?.length === 2, 6000), '10-2 adventure unreadable -> retry button on waiting screen');
+  log(W().advItems[0].text.startsWith('모험 기록을 불러오지 못했어요'), `10-2 red notice (${W().advItems[0].text})`);
+  await tick(300);
+  log(active('Waiting') && !active('WorldMap'), '10-2 does not enter the running activity with an empty record');
+  W().loadAdventureRecord(); W().tryEnter();
+  log(await waitFor(() => active('WorldMap')), '10-2 press retry -> enters activity');
+  log(state.gold === 40, `10-2 gold restored after retry (${state.gold})`);
+} catch (e) { out.push('ERROR ' + e.stack); }
+document.getElementById('out').textContent = out.join('\n');
+</script></body></html>

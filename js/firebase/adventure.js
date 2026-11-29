@@ -12,14 +12,26 @@ const ref = () => doc(db, 'classes', session.classId, 'adventure', auth.currentU
 const EMPTY = { clearedCount: 0, gold: 0, donated: 0, ...normalize() };
 
 // 돌려줌: { clearedCount, gold, spent, owned, look }
+// 온라인에서 읽지 못하면 잠깐 쉬고 두 번 더 읽는다. 그래도 안 되면 오류를 던진다 (2026-11-29):
+// 0부터 시작하면 그 뒤 저장이 규칙(깬 방·골드는 줄일 수 없다)에 막혀 이번 수업에서 얻은 것이 모두 저장되지 않는다
+const RETRY_MS = [500, 1500];
+const toAdventure = (raw) => ({ clearedCount: raw.clearedCount ?? 0, gold: raw.gold ?? 0, donated: raw.donated ?? 0, ...normalize(raw) });
 export async function loadAdventure() {
-  try {
-    const raw = !session.online
-      ? JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}')
-      : await getDoc(ref()).then((snap) => (snap.exists() ? snap.data() : {}));
-    return { clearedCount: raw.clearedCount ?? 0, gold: raw.gold ?? 0, donated: raw.donated ?? 0, ...normalize(raw) };
-  } catch {
-    return { ...EMPTY }; // 읽지 못하면 처음부터 (게임은 막지 않는다)
+  if (!session.online) {
+    try {
+      return toAdventure(JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'));
+    } catch {
+      return { ...EMPTY }; // 이 브라우저 기록이 깨졌으면 처음부터
+    }
+  }
+  for (let i = 0; ; i += 1) {
+    try {
+      const snap = await getDoc(ref());
+      return toAdventure(snap.exists() ? snap.data() : {});
+    } catch (e) {
+      if (i >= RETRY_MS.length) throw e;
+      await new Promise((r) => setTimeout(r, RETRY_MS[i]));
+    }
   }
 }
 

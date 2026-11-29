@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<script type="importmap">
+{ "imports": {
+  "http://127.0.0.1:5599/js/firebase/sdk.js": "/__test/e2e-sdk.js",
+  "http://127.0.0.1:5599/js/firebase/app.js": "/__test/e2e-app.js"
+} }
+</script></head>
+<body><pre id="out">running</pre>
+<script type="module">
+// 9-5 재도전: 틀린 문제가 다음 판(다시 들어와도) 먼저 나오는지, 다시 맞히면 빠지는지, 결과에 기록되는지 (실제 quiz.js·runStore.js)
+const out = []; const log = (ok, m) => out.push((ok ? 'PASS ' : 'FAIL ') + m);
+const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+try {
+  const F = await import('/__test/e2e-sdk.js');
+  const A = await import('/__test/e2e-app.js');
+  const quiz = await import('/js/quiz.js');
+  const { session } = await import('/js/session.js');
+  const QS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((id, i) => ({
+    id, subject: '수학', difficulty: '하', learningConcept: `개념${i + 1}`, question: id, choices: ['a', 'b', 'c', 'd'],
+  }));
+  const KEY = Object.fromEntries(QS.map((q) => [q.id, 0]));
+  F.docs.set('classes/C1/activities/A1', { title: '복습', totalTimeSec: 600, status: 'running', questions: QS });
+  F.docs.set('classes/C1/activities/A1/answerKey/main', { answers: KEY });
+  A.auth.currentUser = { uid: 'S1', provider: 'anonymous', isAnonymous: true };
+  Object.assign(session, { online: true, classId: 'C1', activityId: 'A1', nickname: '하늘' });
+  const learner = () => F.docs.get('classes/C1/activities/A1/learners/S1')?.wrong ?? [];
+  const results = () => [...F.docs.entries()].filter(([k]) => k.startsWith('classes/C1/results/')).map(([, v]) => v);
+
+  // 첫 판: 첫 문제를 일부러 틀린다
+  await quiz.beginRun(0);
+  const it = await quiz.nextQuestion('entry');
+  const X = it.question.id;
+  const r = await quiz.submitAnswer(it, 1);
+  log(r.correct === false, `deliberately wrong on ${X}`);
+  await tick();
+  log(learner().join() === X, `learners doc saved wrong=[${learner().join()}]`);
+  await quiz.finishRun('abandoned', {});
+  const res = results().at(-1);
+  log(res && res.answers?.some((a) => a.questionId === X && a.correct === false) && res.wrongConcepts?.includes(QS.find((q) => q.id === X).learningConcept),
+    `result records the wrong answer and concept (${res?.wrongConcepts})`);
+
+  // 다음 판들: 첫 문제가 X인 비율 (기대 0.5 + 0.5/6 ≈ 58%, 복습 없으면 1/6 ≈ 17%)
+  const firstRate = async (n) => {
+    let hit = 0;
+    for (let i = 0; i < n; i += 1) {
+      await quiz.beginRun(0); // 판마다 Firestore에서 복습 목록을 다시 읽는다 (다시 들어온 것과 같다)
+      const q = await quiz.nextQuestion('entry');
+      if (q.question.id === X) hit += 1;
+      await quiz.finishRun('abandoned', {}); // 답하지 않고 끝냄 → 복습 목록은 그대로
+    }
+    return hit / n;
+  };
+  const before = await firstRate(300);
+  log(before > 0.45 && before < 0.72, `wrong question comes first in ${(before * 100).toFixed(0)}% of new runs (expect ~58%)`);
+  log(learner().join() === X, 'unanswered runs keep the review list');
+
+  // X를 다시 맞히면 목록에서 빠지고, 그 뒤로는 보통 비율로 돌아간다
+  let fixed = false;
+  for (let i = 0; i < 20 && !fixed; i += 1) {
+    await quiz.beginRun(0);
+    const q = await quiz.nextQuestion('entry');
+    if (q.question.id === X) { await quiz.submitAnswer(q, 0); fixed = true; }
+    await quiz.finishRun('abandoned', {});
+  }
+  await tick();
+  log(fixed && learner().length === 0, `answering ${X} correctly removes it (wrong=[${learner().join()}])`);
+  const after = await firstRate(300);
+  log(after > 0.08 && after < 0.28, `after fixing, ${X} first only ${(after * 100).toFixed(0)}% (expect ~17%)`);
+} catch (e) { out.push('ERROR ' + e.stack); }
+document.getElementById('out').textContent = out.join('\n');
+</script></body></html>
