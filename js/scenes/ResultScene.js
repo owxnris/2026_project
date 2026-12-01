@@ -202,8 +202,8 @@ export default class ResultScene extends Phaser.Scene {
   drawFinal() {
     const count = state.cleared.filter(Boolean).length;
     const head = this.mode === 'ended' ? '선생님이 활동을 끝냈어요' : '시간 종료!';
-    text(this, cx, 116, head, 'body', CSS.bad).setOrigin(0.5).setStroke('#1B1F2A', 4);
-    text(this, cx, 150, '이번 활동 최종 결과', 'small').setOrigin(0.5).setAlpha(0.6);
+    text(this, cx, 130, head, 'body', CSS.bad).setOrigin(0.5).setStroke('#1B1F2A', 4); // 패널 윗변(100)에 걸치지 않게 (2026-12-01)
+    text(this, cx, 162, '이번 활동 최종 결과', 'small').setOrigin(0.5).setAlpha(0.6);
     this.line(195, '모험 지도', `깬 방 ${count}/${DUNGEONS.length} · 골드 ${state.gold}`);
     this.line(225, '맞힌 문제', `${state.totalCorrect} / ${state.totalQuiz}`);
     const rate = state.totalQuiz ? Math.round((state.totalCorrect / state.totalQuiz) * 100) : 0;

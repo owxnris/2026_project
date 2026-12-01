@@ -64,7 +64,7 @@ export default class ChestScene extends Phaser.Scene {
       const bal = balance(state.gold, state.style.spent);
       DONATE_STEPS.forEach((amt, i) => {
         const ok = canDonate(bal, amt, s);
-        const b = createButton(this, cx - 160 + i * 160, 372, `${amt} 골드 넣기`, () => this.give(amt), { w: 150, h: 48 });
+        const b = createButton(this, cx - 200 + i * 200, 372, `${amt} 골드 넣기`, () => this.give(amt), { w: 190, h: 48 }); // 190: 글자가 한 줄에 들어가게 (2026-12-01)
         if (!ok) b.setAlpha(0.4);
         add({ destroy: () => b.destroy() });
       });
