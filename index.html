@@ -5,9 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>던전 대시 - DUNGEON DASH</title>
   <link rel="icon" type="image/png" href="assets/icon.png">
+  <!-- 링크 미리보기(카카오톡·문자 등, 2026-12-01) -->
+  <meta name="description" content="퀴즈로 코인을 모으고 능력을 사서 던전을 돌파하는 수업용 게임. 선생님이 알려 준 참여 코드로 들어와요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="던전 대시 - 퀴즈 플랫포머 수업 게임">
+  <meta property="og:description" content="퀴즈로 코인을 모으고 능력을 사서 던전을 돌파하는 수업용 게임. 선생님이 알려 준 참여 코드로 들어와요.">
+  <meta property="og:image" content="https://owxnris.github.io/2026_project/assets/og.png">
+  <meta property="og:url" content="https://owxnris.github.io/2026_project/index.html">
+  <meta name="theme-color" content="#1B1F2A">
   <style>
     html, body { margin: 0; height: 100%; background: #1B1F2A; }
     #game { width: 100%; height: 100%; }
+    /* 휴대폰 세로: 게임은 가로라 위아래가 빈다 → 빈 위쪽에 '가로로 돌려 주세요' (누름은 막지 않는다, 2026-12-01) */
+    #rotate-hint { display: none; position: fixed; top: 0; left: 0; right: 0; padding: 18px 16px; text-align: center; color: #FFD54F; font: 16px/1.5 "Galmuri11", sans-serif; pointer-events: none; z-index: 5; }
+    @media (orientation: portrait) and (max-width: 760px) { #rotate-hint { display: block; } }
+    /* 게임 라이브러리를 못 불러왔을 때 (학교망 차단 등) */
+    #load-fail { display: none; position: fixed; inset: 0; padding: 24px; color: #F5F5F5; font: 16px/1.6 sans-serif; text-align: center; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
   </style>
   <script>
     // 체험 모드: ?demo=1로 들어오면 이 브라우저는 체험 모드 — 실제 Firebase 대신 js/demo/sdk.js(이 브라우저 안의 저장소)를 쓴다.
@@ -46,6 +59,14 @@
 </head>
 <body>
   <div id="game"></div>
+  <p id="rotate-hint">📱 휴대폰을 가로로 돌리면 더 크게 보여요</p>
+  <div id="load-fail"><b style="color:#FFD54F;font-size:20px">게임을 불러오지 못했어요</b><span>인터넷 연결을 확인하고 새로고침해 주세요.<br>학교 인터넷에서 계속 안 되면 선생님께 알려 주세요 (cdn.jsdelivr.net 접속이 막혔을 수 있어요).</span></div>
+  <script>
+    // Phaser(CDN)를 못 불러오면 빈 화면 대신 안내를 보인다
+    window.addEventListener('load', function () {
+      if (!window.Phaser) document.getElementById('load-fail').style.display = 'flex';
+    });
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

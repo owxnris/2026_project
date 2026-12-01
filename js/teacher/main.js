@@ -3,6 +3,7 @@ import { reasonText } from '../firebase/errors.js';
 import { isConfigured } from '../firebase/app.js';
 import { watchTeacher, login, logout } from './auth.js';
 import { setupLoginHelp } from './loginHelp.js';
+import { setupTeacherGuide } from './teacherGuide.js';
 import { createClass, watchMyClasses } from './classes.js';
 import { renderClassList, showClassListLoading, showClassListError } from './classList.js';
 import { showView, hideAllViews, setupMenu } from './nav.js';
@@ -143,6 +144,7 @@ if (!isConfigured) {
   });
   watchTeacher(show);
   setupLoginHelp();
+  setupTeacherGuide();
   $('login-btn').addEventListener('click', async () => {
     showError('');
     try {

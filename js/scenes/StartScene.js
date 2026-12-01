@@ -6,6 +6,7 @@ import { session, leaveActivity } from '../session.js';
 import { text, createButton, createGuide } from '../ui.js';
 import { soundOn, setSound } from '../sound.js';
 import { playMusic, refreshMusic } from '../music.js';
+import { showStudentGuide, studentGuideSeen } from '../studentGuide.js';
 import {
   backdrop, fadeIn, sprite, tiles, ribbon, THEMES, TD, SCALE,
 } from '../art.js';
@@ -71,6 +72,9 @@ export default class StartScene extends Phaser.Scene {
       createButton(this, 100, 36, '체험 모드', () => { window.location.href = 'index.html?demo=1'; }, { w: 170, h: 44 });
     }
     createGuide(this, GUIDE_TEXT);
+    // 사용설명서 (2026-12-01): 처음 온 기기면 바로 띄우고, [사용법]으로 다시 본다
+    createButton(this, W - 96, 90, '사용법', () => { if (!this.studentGuide) showStudentGuide(this); }, { w: 160, h: 44 });
+    if (!studentGuideSeen()) showStudentGuide(this);
   }
 
   // 효과음 켜기·끄기 (기본은 꺼짐, 이 기기에 기억). 누르면 버튼 글자를 바꿔 다시 그린다

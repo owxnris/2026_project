@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<style>html,body{margin:0;background:#1B1F2A}</style></head>
+<body><div id="game"></div><pre id="out">running</pre>
+<iframe id="t" style="width:1100px;height:700px"></iframe>
+<script type="module">
+// 사용설명서 (2026-12-01): 처음이면 뜨고, 쪽 넘기기·건너뛰기, 본 뒤에는 다시 안 뜨고, '사용법'으로 다시 연다
+const out = []; const log = (ok, m) => out.push((ok ? 'PASS ' : 'FAIL ') + m);
+const tick = (ms = 50) => new Promise((r) => setTimeout(r, ms));
+async function waitFor(fn, ms = 8000) { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch {} await tick(50); } return false; }
+const load = (el, url) => new Promise((r) => { el.onload = r; el.src = url; });
+try {
+  // ── 학생 (시작 화면) ──
+  localStorage.removeItem('dd.guide.student');
+  const { COLORS, LAYOUT } = await import('/js/config.js');
+  const G = await import('/js/studentGuide.js');
+  const scenes = await Promise.all(['Boot', 'Start', 'Join'].map((n) => import(`/js/scenes/${n}Scene.js`).then((m) => m.default)));
+  const game = new Phaser.Game({ type: Phaser.CANVAS, parent: 'game', width: LAYOUT.W, height: LAYOUT.H, backgroundColor: COLORS.bg, fps: { forceSetTimeOut: true }, dom: { createContainer: true }, physics: { default: 'arcade' }, scene: scenes });
+  await waitFor(() => game.scene.isActive('Start'));
+  const St = () => game.scene.getScene('Start');
+  log(!!St().studentGuide && St().studentGuide.page() === 0, 'student: guide opens on first visit');
+  for (let i = 1; i < G.PAGES.length; i += 1) St().studentGuide.next();
+  log(St().studentGuide.page() === G.PAGES.length - 1, `student: pages turn (${G.PAGES.length})`);
+  St().studentGuide.next(); // 시작하기
+  log(!St().studentGuide && localStorage.getItem('dd.guide.student') === '1', 'student: last page closes and remembers');
+  St().scene.restart(); await tick(400);
+  log(!St().studentGuide, 'student: not shown again');
+  G.showStudentGuide(St()); St().studentGuide.skip();
+  log(!St().studentGuide, 'student: reopen + skip closes');
+  G.showStudentGuide(St());
+  St().scene.start('Join'); await waitFor(() => game.scene.isActive('Join'));
+  log(true, 'student: leaving start with guide open does not crash');
+  game.destroy(true);
+
+  // ── 교사 (teacher.html 체험 모드) ──
+  const T = document.getElementById('t');
+  localStorage.removeItem('dd.guide.teacher');
+  await load(T, '/teacher.html?demo=1');
+  const $ = (id) => T.contentDocument.getElementById(id);
+  log(await waitFor(() => !$('guide').hidden), 'teacher: guide opens on first visit');
+  log($('guide-prev').hidden && $('guide-step').textContent === '1 / 5' && $('guide-title').textContent === '던전 대시 교사 플랫폼', 'teacher: first page');
+  for (let i = 0; i < 4; i += 1) $('guide-next').click();
+  log($('guide-next').textContent === '시작하기' && !$('guide-prev').hidden && $('guide-title').textContent.includes('결과'), 'teacher: last page');
+  $('guide-prev').click();
+  log($('guide-step').textContent === '4 / 5', 'teacher: previous');
+  $('guide-skip').click();
+  log($('guide').hidden && localStorage.getItem('dd.guide.teacher') === '1', 'teacher: skip closes and remembers');
+  await load(T, '/teacher.html?demo=1'); await tick(800);
+  log($('guide').hidden, 'teacher: not shown again');
+  T.contentDocument.querySelector('#login-view [data-open-guide]').click();
+  log(!$('guide').hidden && $('guide-step').textContent === '1 / 5', 'teacher: login screen link reopens');
+  T.contentDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  log($('guide').hidden, 'teacher: Esc closes');
+  $('login-btn').click();
+  await waitFor(() => !$('account').hidden);
+  T.contentDocument.querySelector('#account [data-open-guide]').click();
+  log(!$('guide').hidden, 'teacher: top bar 사용법 reopens after login');
+} catch (e) { out.push('ERROR ' + e.stack); }
+document.getElementById('out').textContent = out.join('\n');
+</script></body></html>

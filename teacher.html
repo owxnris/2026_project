@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>던전 대시 - 교사 플랫폼</title>
   <link rel="icon" type="image/png" href="assets/icon.png">
+  <meta name="description" content="문제은행·수업 활동·학생 결과를 한곳에서. 로그인 없이 체험해 볼 수도 있어요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="던전 대시 - 교사 플랫폼">
+  <meta property="og:description" content="문제은행·수업 활동·학생 결과를 한곳에서. 로그인 없이 체험해 볼 수도 있어요.">
+  <meta property="og:image" content="https://owxnris.github.io/2026_project/assets/og.png">
+  <meta property="og:url" content="https://owxnris.github.io/2026_project/teacher.html">
+  <meta name="theme-color" content="#1B1F2A">
   <link rel="stylesheet" href="css/teacher.css">
   <script>
     // 체험 모드: ?demo=1로 들어오면 이 브라우저는 체험 모드 — 실제 Firebase 대신 js/demo/sdk.js(이 브라우저 안의 저장소)를 쓴다.
@@ -42,6 +49,7 @@
       </nav>
     </div>
     <div class="topbar-right" id="account" hidden>
+      <button class="btn" type="button" data-open-guide>사용법</button>
       <span class="small-text" id="teacher-name"></span>
       <button class="btn" id="logout-btn">로그아웃</button>
     </div>
@@ -62,6 +70,7 @@
       <button class="btn primary" id="login-btn">Google로 로그인</button>
       <a class="small-text muted" href="index.html">← 학생 참여 화면으로</a>
       <a class="small-text demo-link" href="teacher.html?demo=1">로그인 없이 체험해 보기 →</a>
+      <a class="small-text muted" href="#" data-open-guide>사용설명서 보기</a>
       <p class="small-text error" id="error"></p>
     </section>
 
@@ -500,6 +509,22 @@
       <div id="shared-list"></div>
     </section>
   </main>
+
+  <div class="overlay guide-overlay" id="guide" hidden>
+    <div class="dialog guide-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="guide-head">
+        <span class="small-text muted" id="guide-step"></span>
+        <button class="btn small" id="guide-skip" type="button">건너뛰기</button>
+      </div>
+      <p class="body-text" id="guide-title"></p>
+      <div class="guide-body" id="guide-body"></div>
+      <div class="guide-dots" id="guide-dots" aria-hidden="true"></div>
+      <div class="button-row guide-buttons">
+        <button class="btn" id="guide-prev" type="button">이전</button>
+        <button class="btn primary" id="guide-next" type="button">다음</button>
+      </div>
+    </div>
+  </div>
 
   <div class="overlay" id="confirm" hidden>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-text">

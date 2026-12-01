@@ -7,7 +7,7 @@
 | Tiny Dungeon 1.0 | Kenney (www.kenney.nl) | CC0 1.0 | https://opengameart.org/content/tiny-dungeon | assets/kenney/tiny-dungeon.png (Tilemap/tilemap_packed.png), License-tiny-dungeon.txt | 주인공 말랑이, 몬스터, 벽·돌판·문·장식, 물약·방패 |
 | Pixel Platformer 1.2 | Kenney | CC0 1.0 | https://opengameart.org/content/pixel-platformer-0 | assets/kenney/pixel-platformer.png (Tilemap/tilemap_packed.png), License-pixel-platformer.txt | 풀·흙 발판, 코인, 깃발, 자물쇠 |
 | UI Pack - Pixel Adventure 2.0 | Kenney | CC0 1.0 | https://opengameart.org/content/ui-pack-pixel-adventure | assets/kenney/ui-pixel.png (Small tiles/Thick outline/tilemap_packed.png), License-ui-pack-pixel-adventure.txt | 버튼·패널·리본 |
-| The Old Tower Inn (배경 음악) | RandomMind | CC0 1.0 | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | assets/music/old-tower-inn.mp3 | 시작·참여·대기 화면 |
+| The Old Tower Inn (배경 음악) | RandomMind | CC0 1.0 | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | assets/music/old-tower-inn.mp3 (2026-12-01: 원본 320kbps를 128kbps로 다시 인코딩, 3.9MB → 1.6MB) | 시작·참여·대기 화면 |
 | Chiptune Adventures 1·2·3·4 (배경 음악) | Juhani Junkala (SubspaceAudio) | CC0 1.0 | https://opengameart.org/content/4-chiptunes-adventure | assets/music/stage-1.mp3(숲), boss-fight.mp3(광산), stage-2.mp3(성), stage-select.mp3(월드맵·퀴즈·상점·결과), INFO-juhani-junkala.txt(라이선스 원문) | 던전·월드맵 |
 | Galmuri 2.40.3 (픽셀 한글 글꼴) | quiple (Minseo Lee) | SIL Open Font License 1.1 | jsDelivr CDN `galmuri@2.40.3` (index.html에서 불러옴, 파일은 넣지 않음) | - | 게임 화면 글자 |
 

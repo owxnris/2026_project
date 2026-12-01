@@ -9,7 +9,7 @@
   --muted: #5B6478;
   --good: #FFD54F;
   --good-text: #8A6100;
-  --bad: #D93636;
+  --bad: #C62828; /* 2026-12-01: 연한 줄 바탕에서도 글자 대비 4.5:1 이상 (#D93636에서 조금 진하게) */
   --line: #DDE2EC;
   --shadow: 0 1px 2px rgba(27, 31, 42, 0.06), 0 2px 8px rgba(27, 31, 42, 0.05);
 }
@@ -426,3 +426,18 @@ h2.body-text, .page-title { font-size: 24px; font-weight: bold; color: var(--nav
 /* 문제은행 묶어 보기 머리줄 (2026-11-29) */
 .table tr.group-row td { background: var(--navy-soft); color: var(--navy); font-weight: bold; padding: 8px 16px; }
 .inapp-guide .btn { flex: 1; justify-content: center; white-space: nowrap; height: 40px; }
+
+/* 교사 사용설명서 (2026-12-01): 한 창, 쪽 넘기기, 건너뛰기 */
+.guide-overlay { z-index: 20; }
+.guide-dialog { width: 100%; max-width: 600px; gap: 16px; padding: 24px 28px; }
+.guide-head { display: flex; justify-content: space-between; align-items: center; }
+.guide-dialog #guide-title { color: var(--navy); font-weight: bold; font-size: 22px; }
+.guide-body { display: flex; flex-direction: column; gap: 10px; min-height: 190px; line-height: 1.6; word-break: keep-all; }
+.guide-body p { margin: 0; }
+.guide-body b { color: var(--navy); }
+.guide-dots { display: flex; justify-content: center; gap: 8px; }
+.guide-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.guide-dot.current { background: var(--good); width: 20px; border-radius: 4px; }
+.guide-buttons { justify-content: flex-end; }
+/* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글 (2026-12-01) */
+.table th.sr-only-text { color: transparent; font-size: 0; }

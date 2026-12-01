@@ -148,6 +148,7 @@ function render() {
   COLUMNS.forEach((label) => {
     const th = document.createElement('th');
     th.textContent = label;
+    if (!label) { th.textContent = '관리'; th.className = 'sr-only-text'; } // 화면 읽기용 이름 (보이지 않음)
     head.appendChild(th);
   });
   const body = table.createTBody();

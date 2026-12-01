@@ -561,3 +561,13 @@
 - 요청 요약: 배포 전 화면 디자인 점검과 덜 된 부분 다시 확인
 - 수정한 파일: js/scenes/ChestScene.js(넣기 버튼 폭 190, 글자 한 줄), js/scenes/ResultScene.js(최종 결과 제목이 패널 윗변에 걸치지 않게), spec.md(범위 밖·검토 후보 목록을 실제와 맞춤)
 - 판단 근거: 학생 화면 13개를 캡처해 겹침·넘침만 고치고, 남은 항목은 실제 수업·결정이 필요한 것만 남았음을 확인
+
+[2026-12-01 11:41]
+- 요청 요약: 처음 들어온 사람에게 교사용·학생용 사용설명서를 한 창으로, 건너뛰기 포함
+- 수정한 파일: js/studentGuide.js·js/teacher/teacherGuide.js(신규), js/scenes/StartScene.js, js/teacher/main.js, teacher.html, css/teacher.css, spec.md, design.md, 원다현_tasks.md(14-19), tests/browser/guide.test.html·run-all.sh
+- 판단 근거: 처음 한 번만 뜨게 브라우저에 기억하고, 닫은 뒤에도 다시 볼 수 있게 [사용법]을 둠. 학생은 게임 그림체(나무 패널), 교사는 기존 확인 상자 모양을 따라 design.md와 맞춤. 전체 시험 18묶음 통과
+
+[2026-12-01 15:28]
+- 요청 요약: 품질을 올리기 위해 더 고려할 점 리스트업·확인
+- 수정한 파일: index.html(미리보기 태그·세로 안내·CDN 실패 안내), teacher.html(미리보기 태그), assets/og.png(신규), assets/music/old-tower-inn.mp3(128kbps 재인코딩), assets/CREDITS.md, css/teacher.css(빨강 대비·숨은 머리글), js/teacher/bankView.js(빈 머리글에 이름), spec.md
+- 판단 근거: 휴대폰 넘침·axe 접근성·느린 3G 로딩·CDN 차단·세로 화면을 실제로 재서 문제 난 것만 고침. 무료 요금제 읽기 한도(골드 러시·광산 실시간 목록)는 설계 변경이라 사용자 결정으로 남김

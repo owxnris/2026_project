@@ -493,3 +493,5 @@ D-1 → D-2·D-3 → D-4 → (사용자: 11-5 플레이 감각 점검) → D-5 �
 - [x] 14-18 배포 준비: 사이트 아이콘(assets/icon.png), 필요한 파일만 올리는 GitHub Pages 설정(.github/workflows/pages.yml — 사용자가 Settings → Pages → Source를 GitHub Actions로) (2026-11-29)
   - 자동 확인(2026-11-29): 아이콘·새 파일은 실제 사이트에 올라감, 'Pages' 워크플로 성공. 하지만 Source가 아직 '브랜치에서 배포'라 prompt.txt·tests/가 여전히 열림 → 설정을 바꾼 뒤 다시 확인
   - 확인(2026-12-01): Source를 GitHub Actions로 바꾼 뒤 배포 성공. prompt.txt·tests/·spec.md·AGENTS.md·firestore.rules·store/ 모두 404, 게임·교사 파일은 200. 실제 사이트 기능 확인 12개·학생(PC·휴대폰)·교사 페이지 오류 없음
+- [ ] 14-19 사용설명서: 처음 들어오면 학생용·교사용 설명서 한 창(쪽 넘기기·건너뛰기), 다시 보기 버튼 (2026-12-01)
+  - 구현됨 — js/studentGuide.js(신규)·StartScene.js, js/teacher/teacherGuide.js(신규)·main.js, teacher.html, css/teacher.css, spec.md·design.md. 시험: guide.test 15개. 실제 화면 확인 전
