@@ -571,3 +571,13 @@
 - 요청 요약: 품질을 올리기 위해 더 고려할 점 리스트업·확인
 - 수정한 파일: index.html(미리보기 태그·세로 안내·CDN 실패 안내), teacher.html(미리보기 태그), assets/og.png(신규), assets/music/old-tower-inn.mp3(128kbps 재인코딩), assets/CREDITS.md, css/teacher.css(빨강 대비·숨은 머리글), js/teacher/bankView.js(빈 머리글에 이름), spec.md
 - 판단 근거: 휴대폰 넘침·axe 접근성·느린 3G 로딩·CDN 차단·세로 화면을 실제로 재서 문제 난 것만 고침. 무료 요금제 읽기 한도(골드 러시·광산 실시간 목록)는 설계 변경이라 사용자 결정으로 남김
+
+[2026-12-01 15:42]
+- 요청 요약: 무료 요금제 읽기 한도 줄이기 실행 / 문제 풀고 튕김 확인 / 체험 모드 알약을 한 번 더 누르면 숨기기
+- 수정한 파일: js/firebase/goldrush.js(10초마다 상위 5명·세기·합계), js/firebase/mine.js·js/mine.js(mineFromCounts, 세기 질의), js/progress.js(창 닫을 때 광산 표시 지움), js/firebase/sdk.js(orderBy·limit·합계 질의), js/demo/sdk.js·tests/browser/e2e-sdk.js(같은 질의 흉내), js/demo/banner.js, tests(goldrush·mine 기다림, run-all 시간), spec.md
+- 판단 근거: 학생끼리 실시간으로 서로의 진행 상황을 받는 곳(30×30)이 읽기를 가장 많이 써서, 필요한 숫자만 세는 질의로 바꿈(규칙 변경 없음). 튕김은 실제 사이트에서 오답·정답·한 문제 더·상점·회복 퀴즈 경로로 재현되지 않아 사용자에게 상황을 물음
+
+[2026-12-01 16:01]
+- 요청 요약: PC 브라우저에서 입장 퀴즈 중 시작 화면으로 튕김 확인
+- 수정한 파일: .vscode/settings.json(신규, Live Server가 기록·문서·시험 파일 저장에는 새로고침하지 않게)
+- 판단 근거: 실제 사이트에서 같은 흐름을 여러 경로로 해도 재현되지 않았고, 입장 퀴즈에서 시작 화면으로 가는 코드는 없음 → 새로고침이 원인으로 보임. Live Server는 폴더의 파일이 바뀌면 새로고침하는데 작업 중 prompt.txt·작업 기록을 계속 저장했음

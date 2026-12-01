@@ -50,6 +50,8 @@ export function setInMine(on) {
   inMine = on;
   heartbeat();
 }
+// 광산 안에서 창을 닫으면 '광산 안' 표시를 지워 본다 (최선의 시도 — 광산 인원을 개수로 세므로, 2026-12-01)
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { if (inMine) setInMine(false); });
 export function heartbeat() {
   lastKey = ''; // 내용이 같아도 updatedAt을 새로 쓴다
   if (timer) { clearTimeout(timer); timer = null; }

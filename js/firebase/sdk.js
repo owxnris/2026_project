@@ -6,4 +6,5 @@ export {
 export {
   getFirestore, doc, getDoc, getDocs, setDoc, Timestamp, serverTimestamp, collection, writeBatch,
   query, where, onSnapshot, getCountFromServer, updateDoc, addDoc, deleteDoc, increment,
+  orderBy, limit, getAggregateFromServer, sum,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';

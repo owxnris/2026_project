@@ -1,4 +1,5 @@
-// 체험 모드 안내: 화면 오른쪽 아래의 작은 알약 '체험 모드 · 코드 111111'. 누르면 메뉴가 펼쳐진다
+// 체험 모드 안내: 화면 오른쪽 아래의 작은 알약 '체험 모드 · 코드 111111'. 누르면 메뉴가 펼쳐지고,
+// 한 번 더 누르면 알약까지 숨는다 (게임할 때 거슬리지 않게, 2026-12-01 사용자 요청). 새로고침하면 다시 보인다
 // (게임 화면의 안내 줄·버튼을 가리지 않도록 작게 둔다)
 import { resetDemo } from './sdk.js';
 import { DEMO_CODE } from './seed.js';
@@ -19,7 +20,8 @@ Object.assign(menu.style, {
   boxShadow: '0 2px 10px rgba(0,0,0,0.3)', maxWidth: '260px', lineHeight: '1.5',
 });
 menu.innerHTML = `
-  <div style="margin-bottom:8px">이 브라우저에만 저장되는 체험이에요. 학생 참여 코드는 <b>${DEMO_CODE}</b>, 선생님은 '로그인'만 누르면 돼요.</div>`;
+  <div style="margin-bottom:8px">이 브라우저에만 저장되는 체험이에요. 학생 참여 코드는 <b>${DEMO_CODE}</b>, 선생님은 '로그인'만 누르면 돼요.</div>
+  <div style="margin-bottom:4px;opacity:.75;font-size:12px">아래 알약을 한 번 더 누르면 이 안내가 숨겨져요 (새로고침하면 다시 보여요)</div>`;
 const pill = document.createElement('button');
 pill.type = 'button';
 pill.textContent = `체험 모드 · 코드 ${DEMO_CODE} ▾`;
@@ -52,8 +54,12 @@ Object.assign(pill.style, {
   font: `bold 13px ${FONT}`, cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.3)',
 });
 pill.addEventListener('click', () => {
-  menu.hidden = !menu.hidden;
-  pill.textContent = `체험 모드 · 코드 ${DEMO_CODE} ${menu.hidden ? '▾' : '▴'}`;
+  if (menu.hidden) {
+    menu.hidden = false;
+    pill.textContent = `체험 모드 · 코드 ${DEMO_CODE} · 숨기기 ✕`;
+  } else {
+    box.style.display = 'none'; // 한 번 더 누르면 모두 숨김 (인라인 display:flex라 hidden 속성으로는 안 숨는다)
+  }
 });
 box.append(menu, pill);
 // 교사 로그인 버튼: 체험 모드에서는 Google 창 없이 체험 선생님으로 들어간다는 것을 글자로 알린다

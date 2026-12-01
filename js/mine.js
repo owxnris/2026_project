@@ -14,8 +14,12 @@ const ms = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : (typeo
 
 // progress: 이번 활동의 진행 상황 문서들 [{ inMine, updatedAt }], mine: { dug, done } | null, now: 서버 시각(ms)
 export function mineState(progress, mine, now) {
-  const participants = progress.length;
   const miners = progress.filter((p) => p.inMine && now - ms(p.updatedAt) <= PRESENCE_MS).length;
+  return mineFromCounts(progress.length, miners, mine);
+}
+
+// 학생 게임은 읽기를 아끼려고 문서 목록 대신 개수만 센다 (2026-12-01, js/firebase/mine.js)
+export function mineFromCounts(participants, miners, mine) {
   const need = Math.max(2, Math.ceil(participants / 2));
   const goal = Math.max(1, participants) * MINE_PER_STUDENT;
   const dug = mine?.dug ?? 0;

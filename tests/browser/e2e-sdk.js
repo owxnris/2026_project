@@ -40,8 +40,18 @@ export function doc(base, ...s) {
   const path = [base.path, ...s].filter(Boolean).join('/');
   return { path, id: segs(path).pop(), kind: 'doc', parent: { path: segs(path).slice(0, -1).join('/') } };
 }
-export const where = (f, op, v) => [f, v];
-export function query(col, ...filters) { return { ...col, filters }; }
+// 질의 흉내 (2026-12-01): where(==, >, >=, <, <=), orderBy, limit — 골드 러시 상위 5명·광산 인원 세기
+export const where = (f, op, v) => ({ kind: 'where', f, op, v });
+export const orderBy = (f, dir = 'asc') => ({ kind: 'orderBy', f, dir });
+export const limit = (n) => ({ kind: 'limit', n });
+export function query(col, ...parts) { return { ...col, filters: parts.filter((x) => x.kind === 'where'), order: parts.find((x) => x.kind === 'orderBy'), max: parts.find((x) => x.kind === 'limit')?.n }; }
+const cmp = (a, b) => (a?.toMillis ? a.toMillis() : a) - (b?.toMillis ? b.toMillis() : b);
+const passes = (d, { f, op, v }) => (op === '==' ? d?.[f] === v : d?.[f] !== undefined && d?.[f] !== null && ({ '>': (c) => c > 0, '>=': (c) => c >= 0, '<': (c) => c < 0, '<=': (c) => c <= 0 })[op](cmp(d[f], v)));
+export const sum = (f) => ({ __sum: f });
+export async function getAggregateFromServer(t, spec) {
+  const list = colDocs(t).map((s) => s.data());
+  return { data: () => Object.fromEntries(Object.entries(spec).map(([k, { __sum }]) => [k, list.reduce((n, d) => n + (Number(d?.[__sum]) || 0), 0)])) };
+}
 const dsnap = (path) => {
   const d = docs.get(path);
   readLog.push([path, d]);
@@ -49,8 +59,14 @@ const dsnap = (path) => {
 };
 function colDocs(t) {
   const prefix = `${t.path}/`;
-  return [...docs.keys()].filter((p) => p.startsWith(prefix) && !p.slice(prefix.length).includes('/'))
-    .filter((p) => (t.filters || []).every(([f, v]) => docs.get(p)[f] === v)).map(dsnap);
+  let paths = [...docs.keys()].filter((p) => p.startsWith(prefix) && !p.slice(prefix.length).includes('/'))
+    .filter((p) => (t.filters || []).every((w) => passes(docs.get(p), w)));
+  if (t.order) {
+    const { f, dir } = t.order;
+    paths = paths.filter((p) => docs.get(p)?.[f] !== undefined).sort((a, b) => cmp(docs.get(a)[f], docs.get(b)[f]) * (dir === 'desc' ? -1 : 1));
+  }
+  if (t.max !== undefined) paths = paths.slice(0, t.max);
+  return paths.map(dsnap);
 }
 const netErr = () => Object.assign(new Error('unavailable'), { code: 'unavailable' });
 const denied = () => Object.assign(new Error('permission-denied'), { code: 'permission-denied' });

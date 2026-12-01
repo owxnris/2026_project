@@ -59,7 +59,7 @@ try {
 
   // 바다(S9)도 8개 방을 다 깨고 광산에 들어옴 (참여 2명 → 필요 2명, 목표 100)
   F.setDoc({ path: `classes/C1/activities/${aid}/progress/S9` }, { nickname: '바다', currentDungeon: null, clearedCount: 8, coins: 0, inMine: true, updatedAt: F.serverTimestamp() });
-  log(await waitFor(() => texts('Mine').includes('함께 캐는 중') && texts('Mine').includes('광산 안 친구 2명 / 필요 2명')), 'friend joins -> can dig');
+  log(await waitFor(() => texts('Mine').includes('함께 캐는 중') && texts('Mine').includes('광산 안 친구 2명 / 필요 2명'), 12000), 'friend joins -> can dig'); // 인원은 10초마다 센다 (2026-12-01)
   log(texts('Mine').includes('0 / 100'), 'goal = participants(2) x 50');
   for (let i = 0; i < 3; i++) { S('Mine').tapDig(); await tick(260); }
   log(await waitFor(() => mine()?.dug === 3, 5000), `digs are written in batches (dug ${mine()?.dug})`);
