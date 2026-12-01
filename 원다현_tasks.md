@@ -490,5 +490,6 @@ D-1 → D-2·D-3 → D-4 → (사용자: 11-5 플레이 감각 점검) → D-5 �
 - [x] 14-17 교사 로그인 안내: 카카오톡 등 앱 안 브라우저면 'Chrome·Safari로 열어 주세요'+[주소 복사]·[기본 브라우저로 열기], 팝업 차단 안내 (2026-11-29)
   - 구현됨 — js/teacher/loginHelp.js(신규), main.js, teacher.html. 노드 loginHelp 2개. 실제 카카오톡에서 확인 전
   - 자동 확인(2026-11-29, 실제 사이트): 체험 모드에서 붙여 넣기 3문제 → 미리보기(2개 저장·1개 고칠 것) → 저장(14→16), CSV 파일 고르기, 오늘 거르기·개념별 묶기, 카카오톡 UA에서 안내·외부 브라우저 링크, 일반 Chrome에서는 안내 없음, 학생 게임 오류 없음 — 12개 통과
-- [ ] 14-18 배포 준비: 사이트 아이콘(assets/icon.png), 필요한 파일만 올리는 GitHub Pages 설정(.github/workflows/pages.yml — 사용자가 Settings → Pages → Source를 GitHub Actions로) (2026-11-29)
+- [x] 14-18 배포 준비: 사이트 아이콘(assets/icon.png), 필요한 파일만 올리는 GitHub Pages 설정(.github/workflows/pages.yml — 사용자가 Settings → Pages → Source를 GitHub Actions로) (2026-11-29)
   - 자동 확인(2026-11-29): 아이콘·새 파일은 실제 사이트에 올라감, 'Pages' 워크플로 성공. 하지만 Source가 아직 '브랜치에서 배포'라 prompt.txt·tests/가 여전히 열림 → 설정을 바꾼 뒤 다시 확인
+  - 확인(2026-12-01): Source를 GitHub Actions로 바꾼 뒤 배포 성공. prompt.txt·tests/·spec.md·AGENTS.md·firestore.rules·store/ 모두 404, 게임·교사 파일은 200. 실제 사이트 기능 확인 12개·학생(PC·휴대폰)·교사 페이지 오류 없음
