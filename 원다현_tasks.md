@@ -485,8 +485,10 @@ D-1 → D-2·D-3 → D-4 → (사용자: 11-5 플레이 감각 점검) → D-5 �
   - 구현됨 — css/teacher.css(720px 이하 메뉴·표), js/demo/seed.js(체험 학생 adventure), design.md. 시험: demo.test 14개(학생 탭이 결과와 맞음 추가), teacher-full·bank·import 통과, 390px 캡처·옆으로 밀기 확인. 실제 휴대폰 확인 전
 - [x] 14-15 교사: 대기 중 활동 고치기('수정'), 진행 중 시간 늘리기('+5분') (2026-11-28, 점검 3·4번)
   - 구현됨 — js/teacher/activities.js(updateActivity·extendActivity), activityTab.js(openEditForm), activityView.js(수정·+5분 버튼, 알림 줄), main.js, teacher.html, js/session.js·state.js(학생 남은 시간이 늘어난 종료 시각을 따름), firestore.rules(④ 대기 중 고치기 ⑤ 시간 늘리기, 정답표는 대기 중에만 고치기). 시험: teacher-full 103개, game.e2e(+5분이면 학생 남은 시간 +300초), 규칙 에뮬레이터 15묶음. **규칙 다시 게시 필요(사용자)**, 실제 화면 확인 전
-- [ ] 14-16 교사 문제은행: 여러 문제 한꺼번에 넣기(붙여 넣기·.txt/.csv 끌어다 놓기·미리보기), 넣은 날짜·정렬·묶어 보기, 골라서 공유·가져오기 (2026-11-29)
+- [x] 14-16 교사 문제은행: 여러 문제 한꺼번에 넣기(붙여 넣기·.txt/.csv 끌어다 놓기·미리보기), 넣은 날짜·정렬·묶어 보기, 골라서 공유·가져오기 (2026-11-29)
   - 구현됨 — js/teacher/bulkParse.js(신규, 글 나누기)·bulkImport.js(신규, 화면)·bankRules.js(날짜·정렬·묶기)·bankView.js·sharedView.js·questionBank.js(addQuestions, createdAt)·sharedBank.js(createdAt), teacher.html, css/teacher.css. 시험: 노드 bulkParse 11·bankSort 5, bulk.test 33. 규칙 변경 없음. 실제 화면 확인 전
-- [ ] 14-17 교사 로그인 안내: 카카오톡 등 앱 안 브라우저면 'Chrome·Safari로 열어 주세요'+[주소 복사]·[기본 브라우저로 열기], 팝업 차단 안내 (2026-11-29)
+- [x] 14-17 교사 로그인 안내: 카카오톡 등 앱 안 브라우저면 'Chrome·Safari로 열어 주세요'+[주소 복사]·[기본 브라우저로 열기], 팝업 차단 안내 (2026-11-29)
   - 구현됨 — js/teacher/loginHelp.js(신규), main.js, teacher.html. 노드 loginHelp 2개. 실제 카카오톡에서 확인 전
+  - 자동 확인(2026-11-29, 실제 사이트): 체험 모드에서 붙여 넣기 3문제 → 미리보기(2개 저장·1개 고칠 것) → 저장(14→16), CSV 파일 고르기, 오늘 거르기·개념별 묶기, 카카오톡 UA에서 안내·외부 브라우저 링크, 일반 Chrome에서는 안내 없음, 학생 게임 오류 없음 — 12개 통과
 - [ ] 14-18 배포 준비: 사이트 아이콘(assets/icon.png), 필요한 파일만 올리는 GitHub Pages 설정(.github/workflows/pages.yml — 사용자가 Settings → Pages → Source를 GitHub Actions로) (2026-11-29)
+  - 자동 확인(2026-11-29): 아이콘·새 파일은 실제 사이트에 올라감, 'Pages' 워크플로 성공. 하지만 Source가 아직 '브랜치에서 배포'라 prompt.txt·tests/가 여전히 열림 → 설정을 바꾼 뒤 다시 확인

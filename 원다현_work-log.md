@@ -546,3 +546,8 @@
 - 요청 요약: 교사 화면 개선(여러 문제 한꺼번에 넣기·끌어다 놓기, 골라서 공유·가져오기, 로그인 안내, 작은 다듬기) → 공유는 그대로 두고 문제은행 날짜·과목·난이도·개념별 정리 추가 → 원스토어 배포 전 최종 점검
 - 수정한 파일: js/teacher/bulkParse.js·bulkImport.js·loginHelp.js(신규), bankRules.js, bankView.js, sharedView.js, questionBank.js, sharedBank.js, main.js, teacher.html, index.html(아이콘), css/teacher.css, assets/icon.png, .github/workflows/pages.yml, spec.md, 원다현_tasks.md(14-16~18), tests(bulkParse·bankSort·loginHelp 노드, bulk.test, import.test 필드, fake-sdk 자동 id)
 - 판단 근거: 서버·AI 없이(무료 요금제) 규칙 기반 나누기와 미리보기로 잘못 나뉜 문제를 저장 전에 보이게 함. 정리는 사용자 선택대로 과목·난이도·개념 + 넣은 날짜. 배포는 실행에 필요한 파일만 올리도록 해 tests/·prompt.txt가 공개되지 않게 함
+
+[2026-11-29 22:37]
+- 요청 요약: 배포 후 자동 확인
+- 수정한 파일: 원다현_tasks.md(14-16·14-17 체크, 14-18 메모)
+- 판단 근거: 실제 사이트에서 체험 모드로 새 기능 12개를 눌러 확인(실제 Firebase에는 쓰지 않음). 14-18은 Pages Source가 아직 브랜치라 prompt.txt·tests/가 공개된 상태여서 체크하지 않음

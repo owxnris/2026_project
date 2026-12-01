@@ -1,0 +1,1641 @@
+아직 코드는 쓰지 마. spec.md 양식을 아래 확정 내용으로 채워 줘.
+내가 말하지 않은 내용은 추측하지 말고 [미정]으로 남기고, 채우기 전에 꼭 필요한 질문이 있으면 최대 5개까지 한 번에 물어봐.
+
+[한 줄 소개]
+월드맵에서 던전을 고르고, 입장 전 퀴즈로 코인을 모은 뒤, 코인으로 대시를 쓰며 2D 횡스크롤 장애물 코스를 돌파하는 게임.
+
+[핵심 루프]
+플레이어는 퀴즈를 풀어 코인을 얻고, 그 코인으로 대시를 써서 장애물 코스를 돌파해 다음 던전을 연다.
+
+[레퍼런스]
+- Fall Guys: 타이밍 중심 장애물 코스를 가져옴 / 캐릭터·그래픽은 가져오지 않음
+- 무한의 계단: 행동으로 재화를 얻고 쓰는 구조를 가져옴 / 이동할 때마다 재화를 쓰는 방식은 가져오지 않음
+
+[화면과 조작]
+- PC 가로 960x540, Phaser 3 (CDN), Live Server로 실행
+- 키보드: ←→ 이동, Space 점프, Shift 대시
+
+[규칙·수치]
+- 던전 3개 (잊혀진 숲 → 용암 광산 → 얼어붙은 성), 앞 던전을 깨면 다음 던전 해금
+- 입장 전 퀴즈 3문제, 문제당 15초, 4지선다, 분야: 수학·과학·국어·사회·영어·상식 등 교사가 미리 제작해둔 문제를 푸는 형식.
+- 정답 1개당 코인 10개, 대시 1회에 코인 10개
+- 퀴즈를 다 틀려도 입장 가능하고, 대시 없이도 클리어할 수 있는 코스
+- 하트 3개: 장애물 충돌 또는 추락 시 −1, 추락하면 직전 발판에서 재시작, 0이 되면 실패
+- 성공: 던전 끝 깃발 도달
+- 재도전 시 퀴즈부터 다시 시작
+- 문제는 questions.json으로 분리
+
+[MVP]
+시작 화면 → 월드맵 → 퀴즈 → 던전 → 결과 화면 → 월드맵. 던전 2개를 먼저 완성하고, 3번째 던전은 확장 목표로 둔다.
+
+[범위 밖]
+멀티플레이, 상점, 캐릭터 꾸미기, 보스전, 계정 저장, 모바일 터치 조작
+
+1. 코인은 사라져 
+2. 10개보다 적으면 무조건 퀴즈를 맞혀야해 
+3. 속도는 일단 만들고 나서 조정해보는걸로. 너무 빠르지 않도록 
+4. 지금 계획하는게 던전이 여러개였으면 함 그니까 문이 여러개 있고 통로에서도 장애물을 피해야하고, 아니면 다시 문으로 떨어질 수도 있게? 출발지부터 시작하게. 근데 중간중간 뜨는 학습용 퀴즞 여러개 출제해서 반복해서 공부할 수 있도록. 그래도 ㅊ퀴즈개수는 10-15개 정도였으면 좋겠어. 그게 가능하게 구현
+
+B안으로 작업하자 
+교사가 전체 시간을 주고 그 안에서 하트 사라지는게 아니라 코인 떨어지면 퀴즈 풀고 나아갈 수 있도록. 처음 교사가 운영용 플랫폼을 열어서 다들 접속할 수 있게 하고 그 게임 코드를 넣으면 학생들이 접속해서 할 수 있게 
+
+10~15개의 뜻: questions.json에 넣을 전체 문제 수인가요? 그 안에서 반복해서 출제해 공부하는 방식인가요?
+이 방식이야
+2번 (코인 10개 미만): "코인이 부족하면 대시가 안 되고, 코인은 퀴즈를 맞혀야만 얻는다 이뜻이야
+
+(가) 코인이 깎이고, 0개가 되면 퀴즈를 맞혀야 다시 움직일 수 있다 + 구멍 같은거에 빠지면 원래로 돌아가게 (출발지) 실패 조건은 시간 초과로 하자. 
+
+나) 위 기능에 더해, 학생들의 진행 상황이나 순위를 실시간으로 본다
+
+게임 방식 순서는 가장 적합한거를 찾아서 해줘
+
+spec.md 바탕으로 design.md 써줘
+
+스테이징 목록에 CLAUDE.md가 없어요. 아직 안 만들었다면 @AGENTS.md 한 줄짜리로 만들어서 같이 커밋하세요. design.md도 만들었다면 함께 커밋하면 돼요.
+
+현재 프로젝트는 게임기반학습 기말 프로젝트인
+DUNGEON DASH야.
+
+먼저 프로젝트의 전체 구조와 파일을 확인해 줘.
+
+다음 파일을 우선적으로 읽어 줘.
+- AGENTS.md
+- spec.md
+- design.md
+- index.html
+- 현재 구현된 주요 JavaScript 파일
+
+이 프로젝트는 9주차에 제작한 프로토타입을
+10주차 MVP로 발전시키는 작업이야.
+
+아직 코드를 수정하지 마.
+
+1. 현재 구현된 기능
+2. 아직 구현되지 않은 기능
+3. 현재 코드의 구조와 각 파일의 역할
+4. 실행 및 오류 가능성
+5. spec.md와 실제 구현의 차이
+
+위 다섯 가지를 정리해 줘.
+
+또한 기획된 게임의 핵심 루프가
+실제 코드에서 어떻게 구현되어 있는지도 확인해 줘.
+
+분석 결과만 먼저 보여 줘.
+
+기존에 결정한 기획에서 두 가지 내용을 수정하고 싶어.
+
+1. 게임 제목 변경
+
+기존 DUNGEON DASH의 화면 제목을
+한글인 '던전 대시'로 변경해 줘.
+
+영문 DUNGEON DASH는 부제나 프로젝트 식별자로 사용할 수 있어.
+
+2. 교사 플랫폼은 필수 기능으로 포함
+
+기존에 2단계 개발로 미뤘던 교사 플랫폼을
+이번 프로젝트의 MVP 범위에 포함해 줘.
+
+교사 플랫폼과 학생용 게임이 Firebase를 통해
+데이터를 공유하는 구조로 설계하고 싶어.
+
+[교사 플랫폼]
+- 교사 로그인
+- 학급 생성 및 참여 코드 발급
+- 퀴즈 문제 추가, 수정, 삭제
+- 과목 및 난이도별 퀴즈 관리
+- 학생별 학습 결과 조회
+
+[학생용 게임]
+- 학급 참여 코드와 닉네임 입력
+- 교사가 설정한 퀴즈 활동 참여
+- 퀴즈 정답에 따른 코인 획득
+- 능력 구매 및 던전 플레이
+- 플레이 결과 저장
+
+[Firebase]
+- Firebase Authentication: 교사 인증 및 학생 게스트 인증 검토
+- Cloud Firestore: 학급, 퀴즈, 학습 활동, 학생 결과 저장
+- 교사별 데이터 접근 권한과 학생별 결과 제출 권한 구분
+
+기존 questions.json에 있는 문제 데이터도
+활용할 수 있도록 설계해 줘.
+
+[개발 조건]
+- 기존 Phaser 3 프로젝트 구조 유지
+- AGENTS.md의 개발 환경 및 작업 규칙 준수
+- npm이나 빌드 도구를 임의로 추가하지 않음
+- Firebase 설정값은 실제 Firebase 콘솔에서 발급받은 값을 사용
+- Firestore 보안 규칙도 함께 고려
+- Firebase 설정값이 필요한 부분은 [미정]으로 표시
+
+먼저 다음 내용을 정리해 줘.
+
+1. 수정된 전체 게임 구조
+2. 교사 플랫폼과 학생용 게임의 화면 구성
+3. Firebase 데이터 구조
+4. 각 화면에서 필요한 기능
+5. 4주 MVP 구현 우선순위
+6. 기존 프로젝트에서 수정해야 하는 파일
+
+아직 코드를 수정하지 말고,
+구현 계획과 변경 범위를 먼저 보여 줘.
+
+기존 개발 계획을 수정하고 싶어.
+
+이번 프로젝트는 4주 이내 완성을 목표로 하지 않아.
+개발 기간을 제한하지 말고 전체 서비스의 완성도를
+높이는 방향으로 설계해 줘.
+
+특히 다음 사항을 반영해 줘.
+
+1. 게임 이름은 한글 '던전 대시'로 변경한다.
+2. 교사 플랫폼은 선택 기능이 아니라 필수 기능이다.
+3. 교사 플랫폼과 학생용 게임은 Firebase를 통해 연동한다.
+4. 교사가 학급과 퀴즈를 관리하고 학습 활동을 생성할 수 있어야 한다.
+5. 학생은 참여 코드로 접속해 퀴즈와 던전을 플레이한다.
+6. 게임 결과는 Firebase에 저장되고 교사 플랫폼에서 확인할 수 있어야 한다.
+
+개발 기간에 맞춰 기능을 임의로 제외하지 말고,
+필수 기능과 확장 기능을 구분해 전체 개발 로드맵을 설계해 줘.
+
+기존 프로젝트의 AGENTS.md, spec.md, design.md를 확인하고
+기존에 결정한 게임 기획을 유지해 줘.
+
+아직 코드는 수정하지 말고,
+전체 시스템 구조와 필요한 기술, 데이터 구조,
+화면 구성 및 개발 단계를 먼저 제안해 줘.
+
+결정되지 않은 내용은 [미정]으로 표시해 줘.
+
+0단계 진행
+
+① 능력 및 코인 가격
+구매형 능력 시스템 추천
+기본 이동과 점프는 무료로 제공하고, 추가 능력에만 코인을 사용하자.
+능력	가격	효과
+대시	10코인 / 1회	짧은 시간 빠르게 이동
+보호막	15코인	장애물 충돌 1회 무시
+이단 점프	20코인	공중에서 추가 점프 가능
+
+이렇게 제안하는 이유는 능력마다 사용 방식이 달라서 플레이어의 전략적 선택이 생기기 때문이야.
+
+특히 네가 말했던 무한의 계단처럼 코인을 아끼고 사용할 타이밍을 고민하는 재미를 살릴 수 있어.
+
+추가 규칙은 다음과 같이 추천해.
+- 기본 이동과 점프는 코인이 없어도 가능.
+- 코인이 부족하면 특수 능력 구매 및 사용 불가.
+- 대시를 사용해 보유 코인이 0개가 되어도 게임은 계속 진행.
+- 보호막과 이단 점프는 현재 던전 한 판에 적용.
+- 대시는 구매한 횟수만큼 사용.
+코인의 던전 간 이월 여부와 능력 구매 후 재도전할 때의 처리 방식은 아직 [미정]으로 두자.
+
+② 교사 로그인
+Google 로그인 확정 추천
+- 교사: Google 계정으로 로그인.
+- 학생: 참여 코드와 닉네임 입력 후 Firebase 익명 인증.
+- 교사는 본인의 학급과 퀴즈만 관리.
+- 학생은 자신이 참여한 활동에만 접근.
+Firebase Authentication은 Google 로그인과 익명 인증을 모두 지원해. 
+Firebase+1
+
+③ VICTORY 이미지
+현재 메시지에서는 실제 VICTORY 이미지 파일을 직접 확인할 수 없지만, Claude가 설명한 것처럼 별·획득 내역·합계·보상이 들어간 결과 화면 참고 이미지라면 그 용도로 사용하는 게 맞아.
+
+이번 MVP에서는 기존 design.md 규칙을 따라 도형과 글자만으로 먼저 구현하자.
+
+1단계 진행
+
+2단계 진행
+
+확인 요청한 두 가지 모두 승인할게.
+
+1. joinCodes 문서에 ownerUid를 추가하는 것에 동의해.
+교사가 자신이 생성한 참여 코드만 삭제할 수 있도록
+Firestore 보안 규칙에도 반영해 줘.
+
+2. 로그아웃 버튼은 높이 60px의 상단 영역 안에
+배치하기 위해 40px로 사용하는 것에 동의해.
+design.md에 상단 메뉴용 소형 버튼 예외 규칙을 명시해 줘.
+
+이제 다음 작업을 진행해 줘.
+
+- spec.md에 확정된 데이터 구조 반영
+- design.md에 교사 플랫폼 UI 규칙 반영
+- firestore.rules의 권한 설계 점검
+- tasks.md를 실제 구현 순서에 맞게 정리
+
+tasks.md는 작업을 하나씩 구현하고 확인하고 커밋할 수 있도록
+작은 단위로 나눠 줘.
+
+Firebase 설정값처럼 아직 준비되지 않은 항목은
+[미정]으로 유지해 줘.
+
+아직 실제 게임 코드나 Firebase 연동 코드는 수정하지 마.
+수정한 문서와 작업 목록을 먼저 보여 줘.
+
+Cloud Firestore 데이터베이스 생성과 firestore.rules 게시까지 완료했어.
+
+이제 Firebase를 기존 프로젝트에 연결하고 싶어.
+
+다음 조건에 맞춰 작업해 줘.
+
+1. js/firebase/config.js 파일을 생성해 줘.
+2. Firebase CDN 방식으로 모듈을 불러와 줘.
+3. npm 및 빌드 도구는 사용하지 마.
+4. Firebase Authentication과 Cloud Firestore를 초기화해 줘.
+5. initializeApp, getAuth, getFirestore를 사용해 줘.
+6. 다른 파일은 아직 수정하지 마.
+
+Firebase 설정값은 다음과 같아.
+
+[여기에 Firebase 콘솔에서 복사한 firebaseConfig 객체 붙여넣기]
+
+설정 파일을 작성한 뒤 다른 파일에서 사용할 수 있도록
+app, auth, db를 export해 줘.
+
+기존 AGENTS.md와 CLAUDE.md의 개발 규칙을 지켜 줘.
+
+A안으로 진행할게.
+
+추가로 Firebase 콘솔 설정도 모두 완료했어.
+
+- Google 로그인 활성화
+- 익명 로그인 활성화
+- 승인된 도메인 127.0.0.1 추가
+- Cloud Firestore 생성
+- firestore.rules 게시
+
+이제 기존 파일 구조를 유지하면서 Firebase 초기화를 완료해 줘.
+
+config.js에는 내가 발급받은 실제 설정값을 사용할 수 있도록 해 줘.
+app.js에서 Firebase 초기화는 한 번만 수행하고
+app, auth, db를 export해 줘.
+
+수정 후 초기화 오류가 없는지 확인해 줘.
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCUZ9QeUkyzAVLuEnr09zMAcGZKptz2Df4",
+  authDomain: "gbl-dungeondash.firebaseapp.com",
+  projectId: "gbl-dungeondash",
+  storageBucket: "gbl-dungeondash.firebasestorage.app",
+  messagingSenderId: "69172847449",
+  appId: "1:69172847449:web:f7f1d5b4a928758a8d6248",
+  measurementId: "G-TKZEECY4N2"
+};
+
+teacher.html에서 Google 로그인이 정상적으로 작동하고,
+교사 이름이 화면에 표시되는 것을 확인했어.
+
+Firestore에서도 teachers/{uid} 문서가 생성된 것을 확인했어.
+
+해당 테스트를 완료한 작업으로 tasks.md에 반영해 줘.
+완료한 작업만 체크하고 아직 테스트하지 않은 항목은 체크하지 마.
+
+다음 미완료 작업 하나를 알려 줘.
+아직 구현은 시작하지 마.
+
+학급 생성 및 참여 코드 발급 필요할까? 우선순위 고려해줘
+
+교사가 학급을 만들면 6자리 참여 코드가 발급되고 학생들이 해당 코드로 접속할 수 있도록 구현하는 단계야.
+
+로그아웃 테스트는 정상적으로 완료했어. 다음 내용에 따라 tasks.md를 수정해 줘.
+
+## 1. 작업 순서 변경
+아래 순서로 작업을 재배치해 줘.
+1. 3-3 참여 코드 규칙 결정
+2. 3-4 학급 생성 및 참여 코드 발급
+3. 3-5 학급 목록
+4. 3-1 메뉴 및 화면 전환
+5. 3-6 학급 상세 화면
+
+3-2 공통 UI는 별도 작업으로 진행하지 않고 각 화면 구현 시 design.md에 맞춰 적용해 줘.
+
+## 2. 참여 코드 규칙
+- 숫자 6자리로 확정 (예: 482913)
+- 무작위 생성
+- 기존 활성 참여 코드와 중복 방지
+- 다른 교사의 학급에 무단 접근하지 못하도록 Firestore 보안 규칙 유지
+
+## 3. 반드시 포함할 학급 관리 기능
+- 3-4: 학급 만들기 버튼, 학급명 입력, 참여 코드 자동 발급 및 Firestore 저장
+- 3-5: 내가 만든 학급 목록 조회 및 표시
+- 3-6: 학급 선택 후 상세 화면으로 이동
+
+각 작업에 구체적인 Live Server 확인 조건을 작성해 줘.
+
+## 4. 작업 원칙
+- 기존에 완료한 작업은 체크 상태 유지
+- 기존 design.md 및 AGENTS.md 규칙 준수
+- 한 번에 하나의 작업만 구현
+- 작업마다 실행 확인 후 개별 커밋
+- 미정 사항은 임의로 결정하지 않고 [미정]으로 표시
+- 기존 기능과 데이터 구조를 임의로 변경하지 않기
+
+**이번 요청에서는 tasks.md만 수정해 줘.**
+코드나 다른 파일은 수정하지 말고, 수정 결과와 작업 순서를 보여 줘. 이후 첫 번째 미완료 작업부터 하나씩 구현하자.
+
+3-4 학급 만들기와 참여 코드 발급을 구현해 줘.
+
+- 참여 코드는 무작위 숫자 6자리로 생성하고 기존 활성 코드와 중복되지 않도록 해 줘.
+- 학급명 입력, 학급 생성, 참여 코드 발급 및 Firestore 저장 기능을 구현해 줘.
+- 학급명이 비어 있으면 안내만 표시하고 저장하지 않도록 해 줘.
+- spec.md의 참여 코드 규칙도 숫자 6자리로 확정해 tasks.md와 일치시켜 줘.
+- 삭제된 코드 재사용 여부는 [미정]으로 유지해 줘.
+- 기존 설계와 AGENTS.md 규칙을 준수하고 다른 작업은 구현하지 마.
+
+Live Server에서 생성 결과, Firestore 저장 필드, 빈 학급명 처리, 중복 코드 방지를 확인해 줘. 콘솔에 빨간 오류가 없는지도 확인해 줘.
+
+검증 결과를 알려주고 이번 작업만 개별 커밋해 줘.
+
+현재 설계에 학습 데이터 기반 차별화 요소를 반영해 줘.
+
+1. 문제별 learningConcept 필드 추가
+2. 활동에 문제를 복사할 때 학습 개념도 유지
+3. 학생별 오답 및 오답 개념을 추적할 수 있도록 결과 구조 보완
+4. 교사용 학급별·학생별 취약 개념 분석이 가능하도록 설계
+
+기존 기능과 데이터 구조를 최대한 유지하고 정답이 학생에게 노출되지 않도록 해 줘.
+먼저 spec.md와 tasks.md만 수정하고 코드 구현은 하지 마.
+변경 사항과 기존 작업에 미치는 영향을 설명해 줘.
+
+커밋 너가 알아서 두 단계 나눠서 해주면 안돼?
+
+Live Server에서 3-4 학급 생성 후 저장 완료 안내와 6자리 참여 코드가 표시되는 것까지 확인했어.
+
+다음과 같이 진행해 줘.
+
+1. tasks.md에서 3-4를 완료 처리해 줘.
+2. 3-5 학급 목록을 구현하고 검증해 줘.
+3. 3-1 메뉴 및 화면 전환을 구현하고 검증해 줘.
+4. 3-6 학급 상세 화면을 구현하고 검증해 줘.
+
+각 작업은 개별 검증 후 커밋하고 다음 작업으로 넘어가 줘. 기존 완료 항목은 유지하고 design.md와 AGENTS.md를 준수해 줘.
+
+새로 추가된 [미정] 사항은 임의로 결정하지 마. 기존 기능과 데이터 구조를 불필요하게 변경하지 말고 개발자 도구 콘솔에 빨간 오류가 없는지도 확인해 줘.
+
+각 작업의 Live Server 확인 결과와 커밋 내용을 보고해 줘.
+
+3-6 학급 상세 화면까지 구현한 이후의 전체 개발 계획을 정리해 줘.
+
+## 1. 이후 작업 순서
+
+다음 순서로 개발 단계를 구성해 줘.
+
+1. **문제 은행**: 문제 등록·수정·삭제, 과목·난이도·학습 개념 분류, 기존 12문제 정리
+2. **수업 활동 관리**: 문제 세트 선택, 활동 시간 설정, 생성·대기·시작·종료
+3. **학생 참여 시스템**: 6자리 코드와 닉네임으로 참여, 교사 활동 대기 및 시작 신호 수신
+4. **게임 연동**: 퀴즈 → 코인 획득 → 능력 구매 → 던전 플레이 → 결과 저장
+5. **결과 분석**: 학생별 정답률·오답·던전 기록, 학급 통계 및 취약 개념 분석
+6. **차별화 기능**: 오답 도감, 재도전 및 학급 공동 보스 등
+
+각 단계는 실제 데이터와 화면이 연결되는 작업 단위로 세분화해 줘.
+
+## 2. 기존 미정 사항 반영
+
+다음 항목은 해당 단계에서 결정하도록 유지해 줘.
+
+- 6-0 채점 방식: 서버 채점 및 정답 비노출 방안
+- 5-1a 학습 개념: 입력 방식, 필수 여부, 기존 12문제의 개념 분류
+- 8a-1 취약 개념 기준: 오답률 및 최소 풀이 횟수
+- 4-5 예외: Firebase 없이 단독 플레이 허용 여부
+- 삭제된 학급의 참여 코드 재사용 여부
+
+## 3. 작업 원칙
+
+- 기존 완료 작업과 체크 상태 유지
+- 기존 spec.md, design.md, AGENTS.md와 일치하도록 구성
+- 기존 데이터 구조와 기능을 임의로 변경하지 않기
+- 각 작업은 Live Server 확인 조건을 포함
+- 각 작업은 개별 검증 후 개별 커밋
+- 미정 사항은 임의로 결정하지 않고 해당 작업에 표시
+- 실제 수업에서 교사와 여러 학생이 함께 사용하는 전체 흐름을 최종 검증 기준으로 설정
+- 교육적 차별화 요소가 실제 데이터와 기능에 반영되도록 설계
+
+**이번 요청에서는 tasks.md만 수정해 줘.**
+코드와 다른 문서는 수정하지 마. 기존 작업과 충돌하거나 설계상 결정이 필요한 부분은 별도로 보고해 줘. 수정 후 전체 작업 순서와 단계별 검증 조건을 보여 줘.
+
+3-7 학급 이름 수정 작업을 진행해 줘.
+
+추가로 기존 교사 화면의 단계 안내 문구도 현재 tasks.md와 spec.md의 개발 순서에 맞게 수정해 줌.
+- 문제은행 안내: 4단계
+- 학생 참여 안내: 6단계
+- 나머지 단계 안내도 현재 개발 순서와 대조해 잘못된 번호가 있으면 수정
+
+작업 원칙:
+- 학급 이름 수정 및 Firestore 저장 기능 구현
+- 기존 보안 규칙과 데이터 구조 유지
+- 다른 교사의 학급은 수정할 수 없도록 검증
+- 기존 완료 상태와 미정 항목 유지
+- 3-5, 3-1, 3-6은 Live Server 확인 전이므로 완료 처리하지 않기
+- design.md와 AGENTS.md 준수
+
+이번 작업과 관련된 파일만 수정하고 Live Server에서 수정 및 새로고침 후 유지 여부를 확인해 줘. 콘솔 오류도 점검해 줘.
+검증 결과와 변경 파일을 보고하고 이번 작업을 커밋해 줘.
+
+새 작업 세션을 시작했어. 기존 프로젝트를 이어서 진행할 수 있도록 먼저 현재 상태를 파악해 줘.
+
+1. CLAUDE.md와 AGENTS.md의 작업 지침 확인
+2. spec.md에서 전체 기능 명세와 [미정] 항목 확인
+3. tasks.md에서 완료·진행 중·미완료 작업 확인
+4. work-log.md에서 최근 작업 내용과 결정 사항 확인
+5. 현재 코드와 문서의 상태가 일치하는지 확인
+
+아직 파일을 수정하거나 코드를 구현하지 마.
+
+확인한 내용을 바탕으로 다음을 정리해 줘.
+- 프로젝트의 현재 구현 상태
+- 최근 완료한 작업
+- 아직 검증하지 않은 작업
+- 남아 있는 주요 결정 사항
+- 다음에 진행할 작업
+
+기존 작업을 임의로 변경하거나 완료 상태를 추측하지 말고, 확인된 내용만 보고해 줘.
+
+프로젝트의 현재 상태와 기존 명세를 숙지했어. 다음 작업을 진행해 줘.
+
+## 1. 작업 순서
+1. 3-5, 3-1, 3-6, 3-7은 Live Server 검증 전까지 완료 처리하지 않기
+2. 3-8 학급 삭제는 지원하지 않는 방향으로 보류하고 [미정] 사항 유지
+3. 4-1 난이도 기준 설계
+4. 4-2 학습 개념 분류 방식 설계
+5. 문제 은행 구현 (등록·수정·삭제·검색·필터링)
+6. 기존 12개 문제 데이터 정리 및 등록
+7. 문제 은행 통합 테스트
+
+## 2. 핵심 구현 방향
+
+이 프로젝트는 교사가 직접 출제한 문제를 학생이 풀고, 획득한 코인을 활용해 던전을 진행하는 학습 게임이야.
+
+전체 학습 흐름은 다음과 같아.
+
+교사 문제 출제 → 문제 은행 저장 → 활동 생성 및 문제 선택 → 학생 퀴즈 풀이 → 코인 획득 → 능력 구매 → 던전 플레이 → 결과 저장 및 교사 분석
+
+따라서 이번 문제 은행 구현부터 이후 활동 생성과 학생 게임에 연결할 수 있도록 데이터 구조를 설계해 줘.
+
+- 교사가 문제와 보기, 정답을 직접 등록할 수 있어야 함.
+- 과목·난이도·학습 개념을 분류하고 검색 및 필터링할 수 있어야 함.
+- 등록한 문제를 수정하고 삭제할 수 있어야 함.
+- 활동 생성 시 문제 은행에서 문제를 선택해 연결할 수 있어야 함.
+- 활동에 사용된 문제는 원본 문제 수정이나 삭제의 영향을 받지 않도록 필요한 데이터 복사 구조를 검토할 것.
+- 학생에게 정답 데이터가 노출되지 않도록 문제 데이터와 채점 구조를 분리할 것.
+- 기존에 구현된 Firebase 및 교사 플랫폼 구조를 유지할 것.
+
+## 3. 설계 및 구현 원칙
+
+- 4-1 난이도는 상·중·하 3단계를 기준으로 설계
+- 4-2 학습 개념은 과목별 선택 목록을 기준으로 설계하되, 목록 관리 방식과 필수 여부도 검토
+- 기존 12개 문제의 난이도와 학습 개념 분류안 제시
+- 5-0 채점 방식은 별도 결정 사항으로 유지
+- spec.md에 없는 기능은 임의로 추가하지 않기
+- 기존 완료 기능과 데이터 구조를 임의로 변경하지 않기
+
+## 4. 검증 및 작업 관리
+
+- 주요 기능의 실제 Live Server 동작 확인
+- Firestore 등록·수정·삭제 결과 확인
+- 학생 게임과 연결할 데이터 구조 확인
+- 개발자 도구 콘솔의 빨간 오류 확인
+- tasks.md의 기존 완료 상태 유지
+- 의미 있는 단위로 검증하고 커밋
+
+먼저 4-1과 4-2의 구체적인 설계안 및 기존 12개 문제의 분류안을 제시해 줘. 내 확인을 받은 뒤 명세에 반영하고 문제 은행 구현을 진행해 줘.
+
+이번 작업은 이후 학생 게임과 실제 수업에서 사용할 수 있는 교사 플랫폼을 연결하는 기반이므로, 기능 간 연계성을 고려해 완성도 있게 구현해 줘.
+
+기존 12개 문제는 문제 은행과 게임 연동을 테스트하기 위한 예시 데이터야. 여러 과목과 일반 상식이 섞여 있어도 괜찮으며, 특정 교과에 한정해 구성하지 마.
+
+실제 사용 시에는 교사가 국어, 수학, 과학 등 원하는 교과의 문제를 직접 출제하고, 해당 교과에 맞는 문제만 선택해 하나의 학습 활동을 구성할 수 있어야 해. 필요하다면 여러 교과의 문제를 섞어 활동을 만드는 것도 허용해 줘.
+
+추가로 확인이 필요한 사항까지 포함해 다음과 같이 결정할게.
+
+## 1. 과목 목록
+(나) 고정 목록 확장으로 진행해 줘.
+
+기존 6개 과목에 다음 7개를 추가해 줘.
+- 도덕
+- 역사
+- 음악
+- 미술
+- 체육
+- 실과
+- 정보
+
+최종 과목 목록은 총 13개야.
+과목은 교사가 직접 입력하는 방식이 아니라 정해진 목록에서 선택하도록 해 줘.
+과목별 필터링과 향후 학습 결과 분석에서도 동일한 분류 체계를 사용해 줘.
+
+## 2. 난이도 기준
+하·중·상 3단계를 유지해 줘.
+기존에 제안한 난이도 정의를 적용하되, 각 단계의 구분 기준을 명확하게 문서화해 줘.
+
+기존 12개 문제의 난이도 분류안도 제시해 줘.
+특히 d02와 d06은 문제의 실제 사고 수준을 검토하고 분류 근거를 함께 제시해 줘. 최종 분류는 검토 후 확정할게.
+
+## 3. 학습 개념 관리
+- B안으로 진행
+- 과목별 학습 개념 목록에서 선택
+- 학습 개념 필수 입력
+- 기존 목록에 없는 개념은 교사가 직접 추가 가능
+- 중복 개념이 등록되지 않도록 관리
+
+## 4. 검색 및 필터링
+문제 은행에 다음 기능을 모두 구현해 줘.
+- 과목별 필터링
+- 난이도별 필터링
+- 학습 개념별 필터링
+- 문제 내용 검색창
+
+검색 기능을 spec.md, tasks.md, design.md에 반영해 줘.
+
+## 5. 보기 중복 검사
+보기 4개 중 같은 내용이 있더라도 중복만으로 저장을 막지 않도록 해 줘.
+다만 정답 설정과 보기 구성의 유효성은 별도로 검사해 줘.
+
+## 6. 작업 진행
+1. 위 결정 사항을 spec.md, tasks.md, design.md에 반영
+2. 기존 12개 문제 분류안 제시
+3. d02와 d06 검토 결과 보고
+4. 기존 작업 순서에 따라 4-3부터 구현
+
+문서 반영 후 확정이 필요한 분류 사항은 내게 보여 줘.
+승인 전까지 해당 분류를 임의로 확정하지 마.
+
+기존 기능과 데이터 구조를 유지하고, 교사 문제 출제부터 학생 퀴즈 풀이와 던전 플레이까지 연결되는 구조를 고려해 줘.
+
+잠깐, 기존 문제 분류 작업의 목적을 다시 정리할게.
+
+이 프로젝트는 개발자가 문제를 미리 구성해 제공하는 퀴즈 게임이 아니라, 교사가 직접 문제를 출제하고 이를 학습 활동에 활용하는 시스템이야.
+
+따라서 기존 12개 문제의 난이도와 학습 개념을 일일이 검토하고 확정하는 작업에 시간을 쓰지 않아도 돼.
+
+다음과 같이 방향을 수정해 줘.
+
+1. 기존 12개 문제는 기능 테스트용 예시 데이터로만 취급해 줘.
+2. d02, d06을 포함한 기존 문제의 난이도와 학습 개념은 테스트에 필요한 수준으로만 정리해 줘. 별도 승인을 요청하지 않아도 돼.
+3. 실제 문제 출제 시에는 교사가 문제, 보기, 정답, 과목, 난이도, 학습 개념을 직접 입력하거나 선택할 수 있어야 해.
+4. 난이도와 학습 개념은 교사가 문제를 등록할 때 설정하는 메타데이터야. 개발자가 실제 수업에 사용할 분류를 미리 확정하는 구조가 아니야.
+5. 문제 은행은 교사가 직접 출제한 문제를 저장하고 수정·삭제·검색·필터링할 수 있도록 구현해 줘.
+6. 기존 12개 문제는 기능 테스트에 활용하고, 문제 은행 구현을 더 이상 지연하지 마.
+
+앞서 결정한 과목 13개 목록, 난이도 하·중·상, 학습 개념 필수 입력 및 교사 직접 추가, 문제 내용 검색 기능은 그대로 유지해 줘.
+
+이제 4-3부터 진행하고, 4-4~4-8 문제 은행 기능 구현으로 이어가 줘. 기존 학생 게임과의 연동 및 정답 데이터 비노출도 고려해 줘.
+
+잠깐, 기존 문제 분류 작업의 목적을 다시 정리할게.
+
+이 프로젝트는 개발자가 문제를 미리 구성해 제공하는 퀴즈 게임이 아니라, 교사가 직접 문제를 출제하고 이를 학습 활동에 활용하는 시스템이야.
+
+따라서 기존 12개 문제의 난이도와 학습 개념을 일일이 검토하고 확정하는 작업에 시간을 쓰지 않아도 돼.
+
+다음과 같이 방향을 수정해 줘.
+
+1. 기존 12개 문제는 기능 테스트용 예시 데이터로만 취급해 줘.
+2. d02, d06을 포함한 기존 문제의 난이도와 학습 개념은 테스트에 필요한 수준으로만 정리해 줘. 별도 승인을 요청하지 않아도 돼.
+3. 실제 문제 출제 시에는 교사가 문제, 보기, 정답, 과목, 난이도, 학습 개념을 직접 입력하거나 선택할 수 있어야 해.
+4. 난이도와 학습 개념은 교사가 문제를 등록할 때 설정하는 메타데이터야. 개발자가 실제 수업에 사용할 분류를 미리 확정하는 구조가 아니야.
+5. 문제 은행은 교사가 직접 출제한 문제를 저장하고 수정·삭제·검색·필터링할 수 있도록 구현해 줘.
+6. 기존 12개 문제는 기능 테스트에 활용하고, 문제 은행 구현을 더 이상 지연하지 마.
+
+앞서 결정한 과목 13개 목록, 난이도 하·중·상, 학습 개념 필수 입력 및 교사 직접 추가, 문제 내용 검색 기능은 그대로 유지해 줘.
+
+이제 4-3부터 진행하고, 4-4~4-8 문제 은행 기능 구현으로 이어가 줘. 기존 학생 게임과의 연동 및 정답 데이터 비노출도 고려해 줘.
+
+잠깐, 기존 문제 분류 작업의 목적을 다시 정리할게.
+
+이 프로젝트는 개발자가 문제를 미리 구성해 제공하는 퀴즈 게임이 아니라, 교사가 직접 문제를 출제하고 이를 학습 활동에 활용하는 시스템이야.
+
+따라서 기존 12개 문제의 난이도와 학습 개념을 일일이 검토하고 확정하는 작업에 시간을 쓰지 않아도 돼.
+
+다음과 같이 방향을 수정해 줘.
+
+1. 기존 12개 문제는 기능 테스트용 예시 데이터로만 취급해 줘.
+2. d02, d06을 포함한 기존 문제의 난이도와 학습 개념은 테스트에 필요한 수준으로만 정리해 줘. 별도 승인을 요청하지 않아도 돼.
+3. 실제 문제 출제 시에는 교사가 문제, 보기, 정답, 과목, 난이도, 학습 개념을 직접 입력하거나 선택할 수 있어야 해.
+4. 난이도와 학습 개념은 교사가 문제를 등록할 때 설정하는 메타데이터야. 개발자가 실제 수업에 사용할 분류를 미리 확정하는 구조가 아니야.
+5. 문제 은행은 교사가 직접 출제한 문제를 저장하고 수정·삭제·검색·필터링할 수 있도록 구현해 줘.
+6. 기존 12개 문제는 기능 테스트에 활용하고, 문제 은행 구현을 더 이상 지연하지 마.
+
+앞서 결정한 과목 13개 목록, 난이도 하·중·상, 학습 개념 필수 입력 및 교사 직접 추가, 문제 내용 검색 기능은 그대로 유지해 줘.
+
+이제 4-3부터 진행하고, 4-4~4-8 문제 은행 기능 구현으로 이어가 줘. 기존 학생 게임과의 연동 및 정답 데이터 비노출도 고려해 줘.
+
+4-9 기본 문제 불러오기를 먼저 진행해 줘.
+
+기존 12개 문제는 실제 수업용으로 고정 제공하는 문제가 아니라 기능 테스트를 위한 예시 데이터야.
+
+다음 사항을 지켜 줘.
+- 기존 12개 문제를 교사 계정의 문제 은행에 불러올 수 있도록 구현
+- 이미 불러온 문제를 중복 등록하지 않도록 처리
+- 교사가 직접 출제하는 문제 등록 기능과 별개로 유지
+- 기존 문제 은행 기능과 데이터 구조 유지
+- Firestore 저장 및 중복 불러오기 테스트 진행
+
+구현 후 4-3~4-9 전체 Live Server 검증 절차를 정리해 줘. 내가 직접 확인한 항목만 tasks.md에서 완료 처리할게.
+
+잘 검증했어
+
+1
+
+5단계 수업 활동 관리에 앞서 다음과 같이 결정할게.
+
+## 1. 5-0 채점 방식
+서버 채점(Cloud Functions)을 채택할게.
+
+- 학생에게 정답 데이터가 노출되지 않도록 설계
+- 학생의 답안을 서버로 전달하고 서버에서 채점
+- 채점 결과와 코인 지급이 조작되지 않도록 처리
+- 중복 요청이나 반복 제출로 보상이 중복 지급되지 않도록 처리
+- Firestore 보안 규칙과 연계해 검토
+
+기존 AGENTS.md의 npm·빌드 도구 사용 제한은 서버 함수에 한해 필요한 범위에서 수정해 줘.
+
+단, 기존 학생 게임과 교사 플랫폼의 Firebase CDN 기반 구조는 유지하고, 서버 함수 구현에 필요한 Node.js와 Firebase CLI만 별도로 허용해 줘.
+
+Blaze 요금제의 비용 및 배포 전 필요한 설정도 정리해 줘.
+
+## 2. 5-1 동시 활동 수
+학급당 동시에 진행할 수 있는 활동은 1개로 제한할게.
+
+- 한 학급에서 진행 중인 활동은 하나만 허용
+- 진행 중인 활동이 있으면 새 활동 시작 제한
+- 활동 종료 후 새로운 활동 생성 가능
+- 학생은 해당 학급의 진행 중인 활동에 참여
+
+## 3. 다음 작업
+1. 위 결정을 spec.md와 tasks.md에 반영
+2. Cloud Functions 구현 구조와 보안 설계 검토
+3. 5단계 활동 관리 구현 진행
+
+구현 전에 서버 채점의 데이터 흐름과 필요한 Firebase 설정을 먼저 설명해 줘. 기존 기능과 데이터 구조를 유지하고, 정답 데이터가 학생에게 노출되지 않는지 검증할 수 있도록 설계해 줘.
+
+별도 승인이 필요한 추가 기능은 임의로 구현하지 마.
+
+앞서 결정한 세 가지 사항을 모두 승인할게. 이제 설계 검토에 시간을 더 쓰지 말고 구현을 진행해 줘.
+
+## 확정 사항
+1. 서버 채점: Cloud Functions 사용. 정답 비노출, 서버 채점 및 보상 지급, 중복 처리 방지
+2. 동시 활동: 학급당 실행 중인 활동 1개. 대기 활동은 여러 개 미리 생성 가능
+3. 중도 종료: cleared / failed / abandoned로 구분하고 기존 문제 풀이 및 게임 기록 보존
+
+## 작업 지시
+1. spec.md, tasks.md, AGENTS.md에 필요한 변경 사항 반영
+2. Cloud Functions 및 Firebase 설정
+3. 5단계 수업 활동 관리 기능 구현
+4. 학생 참여부터 활동 시작, 퀴즈 채점, 코인 지급까지 연결
+5. Firestore 보안 규칙 및 중복 요청 방지 처리
+6. 기존 기능과 연동 테스트 및 커밋
+
+## 진행 원칙
+- 세부 구현 방식은 기존 구조와 보안 원칙에 맞게 판단해서 진행
+- 이미 확정한 사항을 다시 질문하지 않기
+- 설계안만 제시하고 기다리지 말고 문서 반영과 구현까지 진행
+- 관련 기능은 묶어서 구현하고 지나치게 작은 단계로 나누지 않기
+- 테스트는 가능한 범위에서 자동화하고, 내가 직접 해야 하는 Firebase 설정이나 Live Server 확인만 구분해서 안내
+- 실제 실행하지 않은 테스트를 완료했다고 표시하지 않기
+- 기존 완료 기능과 데이터를 유지하기
+- 새로운 기능을 임의로 추가하지 않기
+
+중요한 문제가 발생해 구현이 막히는 경우에만 질문해 줘. 그 외에는 합리적인 기본값으로 진행하고, 마지막에 변경 사항과 내가 직접 확인할 항목을 정리해 줘.
+
+이번 작업은 5단계 수업 활동 관리가 실제로 작동하는 수준까지 완성하는 것을 목표로 해 줘.
+
+앞서 승인한 임시 결정 사항을 반영해 현재 작업을 마무리한 뒤, 다음 단계 구현을 계속 진행해 줘.
+
+이번에는 세부 단계마다 멈춰서 승인받지 말고 6~10단계를 가능한 범위에서 묶어서 진행해 줘.
+
+## 6단계. 학생 참여 및 대기실
+- 학급 참여 코드와 닉네임으로 입장
+- 기존 참여 학생의 닉네임 및 정보 유지
+- 교사가 활동을 시작하기 전까지 대기
+- 교사가 시작하면 월드맵으로 이동
+- 활동 종료, 재접속, 중도 이탈 처리
+- 동일 학생의 중복 참여 및 중복 실행 방지
+
+## 7단계. 퀴즈 및 던전 게임 연동
+- 교사가 문제 은행에서 선택한 문제를 학생에게 제공
+- 서버에서 정답 채점 및 코인 지급
+- 정답과 오답에 따른 적절한 피드백
+- 획득한 코인으로 능력 구매
+- 능력을 활용하는 횡스크롤 던전 게임 구현
+- 스테이지 클리어, 실패, 중도 포기 상태 구분
+- 퀴즈 결과와 게임 플레이 기록 저장
+
+## 8단계. 결과 및 교사 분석 대시보드
+- 학생별 퀴즈 정답률과 오답 현황
+- 문제별 정답률
+- 학급 전체 학습 결과
+- 활동별 결과 조회
+- 학생별 코인 및 던전 플레이 기록
+- 교사가 수업 결과를 확인하고 활용할 수 있는 화면 구성
+
+## 9단계. 게임 완성도 개선
+- 타이틀부터 결과 화면까지 전체 플레이 흐름 연결
+- 월드맵과 던전 스테이지 구성
+- 캐릭터 조작과 전투 및 장애물 상호작용
+- 능력 구매와 사용 효과 구현
+- 스테이지별 난이도 조정
+- 학생이 별도 설명 없이도 플레이할 수 있도록 UI와 안내 개선
+
+## 10단계. 통합 테스트 및 마무리
+- 교사와 학생의 전체 이용 흐름 테스트
+- Firebase 서버 채점 및 보상 지급 검증
+- 중복 제출과 중복 보상 방지 검증
+- 네트워크 오류 및 재시도 처리
+- Firestore 보안 규칙 점검
+- 기존 학급 관리 기능(3-5, 3-1, 3-6, 3-7) 회귀 테스트
+- 자동화 가능한 테스트 실행
+- 문서와 tasks.md 진행 상태 갱신
+- 단계별 커밋
+
+## 구현 원칙
+1. 기존에 구현한 문제 은행, 학급 관리, Firebase 인증 및 서버 채점 기능을 유지할 것.
+2. 교사가 직접 만든 문제와 활동이 학생 게임에 실제로 연결되어야 함.
+3. 교사 플랫폼과 학생 게임의 데이터 흐름이 끊기지 않도록 구현할 것.
+4. 임시 데이터나 화면만 만드는 것으로 완료 처리하지 말고 실제 저장과 조회까지 연결할 것.
+5. 보안상 정답과 보상 처리는 서버에서 검증할 것.
+6. 이미 확정한 사항을 다시 질문하지 말고 합리적인 기본값으로 진행할 것.
+7. 기존 코드 구조를 먼저 파악하고 필요한 범위에서만 수정할 것.
+8. 실제 실행하지 않은 테스트는 완료했다고 표시하지 말 것.
+9. 구현이 막히는 중대한 문제가 아니라면 중간에 멈추지 말고 계속 진행할 것.
+
+## 최종 목표
+교사가 문제를 출제하고 수업 활동을 생성하면 학생들이 참여 코드로 입장해 퀴즈를 풀고 코인을 획득한 뒤 던전을 플레이할 수 있어야 해. 플레이 결과는 저장되고 교사는 학급 및 학생별 학습 결과를 확인할 수 있어야 해.
+
+이번 작업에서는 기능 간 연결을 최우선으로 해 줘. 모든 기능을 한꺼번에 완벽하게 꾸미기보다 실제로 처음부터 끝까지 작동하는 서비스를 완성하는 데 집중해 줘.
+
+작업을 마친 뒤에는 다음을 정리해 줘.
+- 구현 완료 기능
+- 아직 구현되지 않은 기능
+- 실행한 테스트와 결과
+- 내가 직접 해야 할 Firebase 설정 및 배포 작업
+- Live Server에서 확인해야 할 항목
+- 다음 작업에서 가장 먼저 처리할 사항
+
+기존 구현 범위에 교사 간 협력 기능과 학습 분석 기능을 추가해 줘.
+
+## 1. 학생별 맞춤 피드백
+- 학생별 정답률, 오답 문제, 취약 학습 개념 분석
+- 학습 결과에 따른 개별 피드백 제공
+- 취약 개념과 연관된 문제 추천
+- 활동별 학습 변화 확인
+
+## 2. 학급별 학습 분석
+- 학급 전체 및 학생별 정답률
+- 문제별·학습 개념별 정답률
+- 학생별 학습 수준과 취약 영역
+- 활동 참여율 및 완료율
+- 교사가 다음 수업의 보충 학습 내용을 판단할 수 있는 요약 제공
+
+분석 결과는 실제 저장된 학생 응답과 활동 결과를 기반으로 산출해 줘. 데이터가 부족하면 분석 결과를 임의로 생성하지 말고 분석 불가 또는 데이터 부족으로 표시해 줘.
+
+## 3. 교사 간 공유 문제은행
+- 개인 문제은행과 공유 문제은행 분리
+- 교사가 자신의 문제를 공유 문제은행에 등록
+- 다른 교사가 과목, 난이도, 학습 개념 등으로 문제 검색
+- 문제 미리보기 및 개인 문제은행으로 가져오기
+- 가져온 문제는 원본과 독립적으로 수정할 수 있도록 복사
+- 원본 제작자 및 출처 정보 표시
+- 공유 문제의 수정·삭제 권한 관리
+
+## 구현 원칙
+- 기존 개인 문제은행과 활동 생성 기능을 유지할 것.
+- 공유 문제를 가져온 뒤 기존 활동 생성 과정에서 바로 사용할 수 있도록 연결할 것.
+- 교사별 데이터 접근 권한과 Firestore 보안 규칙을 고려할 것.
+- 학생의 학습 결과는 해당 학급 담당 교사에게만 공개할 것.
+- 개인 식별 정보가 공유 문제은행에 노출되지 않도록 할 것.
+- 맞춤 피드백은 실제 학습 데이터에 근거한 규칙 기반 분석부터 구현하고, 근거 없는 AI 분석 결과를 생성하지 말 것.
+- 기존 6~10단계 구현과 연계해 진행하고 별도의 승인 없이 합리적인 구조로 구현할 것.
+- 구현 범위가 커지면 핵심 기능부터 완성하고 미구현 항목은 tasks.md에 명확히 남길 것.
+
+이전 작업을 이어서 진행하자.
+
+현재 가장 중요한 것은 실제 Firebase 환경에서의 검증이다. 지금까지 가짜 Firebase 환경에서만 테스트했으므로 실제 배포 및 권한 검증을 우선한다.
+
+1. 먼저 현재 Git 상태와 tasks.md, work-log.md를 확인하고 이전 작업의 진행 상황을 파악해 줘.
+2. 변경된 Firestore 규칙과 Cloud Functions를 실제 Firebase에 배포할 준비를 해 줘. 배포 전 프로젝트 설정, 리전, 환경변수, 보안 규칙을 점검해 줘.
+3. 실제 배포가 필요한 명령어와 내가 직접 수행해야 하는 단계를 구분해 안내해 줘. 배포 권한이나 결제 설정 등 내가 직접 처리해야 하는 부분에서만 멈춰 줘.
+4. 배포 후 다음 항목을 실제 Firebase 환경에서 검증할 수 있도록 테스트 절차를 정리해 줘.
+   - Cloud Functions 6개 정상 등록 및 실행
+   - 공유 문제은행의 교사 A/B 권한 분리
+   - 공유 문제 가져오기 후 원본과 복사본의 독립성
+   - 원본 공유 문제의 소유자가 아닌 교사의 삭제 차단
+   - 학생 계정의 공유 문제은행 접근 차단
+   - 공유 문서에 이메일과 실명 미저장
+   - 실제 학생 응답 결과에 기반한 맞춤 피드백과 복습 문제 추천
+   - 응답 데이터가 부족할 때 '데이터 부족' 표시
+
+5. 특히 결과 분석 기준 임계값과 12-7, 12-8 화면 구성은 임의로 확정하지 말고 현재 구현 상태와 설계 문서를 확인해 정리해 줘. 내가 확인해야 할 결정 사항만 모아서 제시해 줘.
+
+테스트 결과는 실제 Firebase에서 확인한 항목과 코드 수준에서만 확인한 항목을 구분해 기록해 줘. 확인하지 않은 기능을 정상 작동한다고 표시하지 마.
+
+시간이 부족하므로 작은 단계마다 승인을 요청하지 말고 가능한 점검과 준비 작업은 이어서 진행해 줘. 실제 배포나 데이터 변경처럼 내가 직접 승인해야 하는 작업에서만 멈춰 줘.
+
+현재 진행 중인 Firebase 배포 및 실제 환경 검토 작업을 먼저 마무리하자.
+
+다만 이번 작업은 기존 개발 범위를 대체하는 것이 아니라, 기존 작업을 마무리하기 위한 검증 단계라는 점을 기억해 줘.
+
+1. 현재 진행 중인 Firebase 배포와 Cloud Functions, Firestore 규칙 검토를 마무리해 줘.
+2. 실제 Firebase 환경에서 확인한 항목과 아직 확인하지 못한 항목을 구분해 기록해 줘.
+3. 공유 문제은행의 교사 A/B 권한, 학생 계정 접근 제한, 문제 복사 및 원본 독립성, 개인정보 미저장 여부를 검증해 줘.
+4. 결과 탭의 학습 분석과 맞춤 피드백도 실제 데이터로 확인해 줘. 응답 데이터가 부족한 경우에는 '데이터 부족'으로 표시되는지 확인해 줘.
+5. 12-7, 12-8의 분석 기준 임계값과 화면 구성은 현재 구현 상태를 확인한 뒤 결정이 필요한 사항만 정리해 줘.
+
+위 검토가 끝나면 다시 원래 개발 범위로 돌아와 줘.
+
+- 기존 tasks.md에 기록된 미완료 작업을 확인하고 이어서 진행할 것
+- 특히 기존 6~10단계의 학생 게임 핵심 흐름, 퀴즈와 던전 연동, 결과 저장, 교사 대시보드, 게임 완성도를 마무리할 것
+- 새롭게 추가한 공유 문제은행, 학급별 학습 분석, 학생별 맞춤 피드백은 기존 기능과 통합하되, 이미 검토한 내용을 불필요하게 다시 구현하지 않을 것
+- 기존 설계 문서와 작업 기록을 기준으로 진행 상황을 갱신할 것
+
+Firebase 검토가 끝났다는 이유로 프로젝트 전체 작업이 완료된 것으로 판단하지 말아 줘. 원래 계획했던 학생 게임과 교사 플랫폼의 전체 기능이 완성될 때까지 개발을 이어가는 것이 목표야.
+
+작업을 작은 단위로 나누어 매번 승인받기보다는 가능한 범위에서 이어서 진행해 줘. 설계상 중요한 결정이나 실제 사용자 확인이 필요한 사항에서만 질문해 줘.
+
+[작업 방식]
+- 토큰과 대기 시간을 최소화해 줘.
+- 이미 확인한 파일이나 설계 내용을 불필요하게 다시 분석하지 말 것.
+- 긴 계획이나 진행 상황 설명 대신 실제 코드 수정과 기능 구현을 우선할 것.
+- 여러 작업을 묶어 한 번에 진척시킬 것.
+- 작업 단위마다 변경 파일, 구현 내용, 테스트 결과만 짧게 보고할 것.
+- 중간에 불필요한 승인이나 확인을 요청하지 말 것.
+- 작업이 끝날 때까지 가능한 다음 미완료 항목으로 바로 넘어갈 것.
+- 막히거나 중요한 설계 결정이 필요한 경우에만 질문할 것.
+- 테스트하지 않은 기능을 완료했다고 표시하지 말 것.
+
+목표는 설명을 길게 하는 것이 아니라 실제 작동하는 결과물을 빠르게 완성하는 것이야.
+
+현재 프로젝트의 작업 기간이 상당히 길어지고 있어. 이제는 세부적인 사항을 하나씩 승인받기보다 전체적인 완성도를 기준으로 개발을 진행했으면 해.
+
+앞으로 작업 방향을 다음과 같이 조정해 줘.
+
+[1. 작업 진행 원칙]
+
+- 기존 design.md, spec.md, tasks.md에 정리된 핵심 기획과 방향을 유지할 것.
+- 나에게 매번 세부적인 구현 방법이나 기능 추가 여부를 승인받지 않아도 돼.
+- 전체 게임과 교사 플랫폼의 완성도에 도움이 되고 기존 기획과 충돌하지 않는다면 합리적으로 판단해 직접 구현해 줘.
+- 세부적인 선택지가 여러 개 있더라도 교육적 목적, 실제 교실 활용성, 사용 편의성, 기술적 안정성을 기준으로 가장 적절한 방향을 선택할 것.
+- 기존에 구현한 기능을 불필요하게 다시 분석하거나 수정하지 말고 미완료 항목과 실제 문제 해결에 집중할 것.
+- 중요한 설계 변경이나 데이터 손실, 보안에 영향을 주는 사항이 아니라면 중간 승인을 요청하지 말 것.
+
+[2. 디자인과 기능 구현 구분]
+
+현재는 전체 기능과 게임 흐름을 완성하는 것이 우선이야.
+
+- 화면 배치, 색상, 폰트, 애니메이션, 아이콘 등 세부적인 디자인은 현재 단계에서 과도하게 다듬지 않아도 돼.
+- 다만 사용에 불편함이 없도록 기본적인 UI 일관성과 가독성은 유지할 것.
+- 디자인 세부 수정은 기능 구현과 검증이 끝난 뒤 별도로 진행할 예정이야.
+- 디자인을 이유로 기능 구현을 미루지 말 것.
+
+[3. 남은 작업 처리]
+
+현재 tasks.md의 남은 항목을 기준으로 진행해 줘.
+
+- 배포 관련 작업 (5-8, 5-10)
+- 실제 Firebase 검증 V1~V8
+- Live Server 검증
+- 여러 기기에서 최종 점검 (10-8)
+- 게임 기획서의 [미정] 항목
+- 결과 탭 구성 (12-7) 및 분석 기준 임계값 (12-8)
+- 스테이지 9의 차별화 요소
+- 세 번째 던전 구현 (11-1)
+- 스테이지별 난이도와 더블 점프, 대시의 실제 플레이 감각 점검
+
+[4. 미정 항목 처리]
+
+기존 기획과 게임의 흐름을 바탕으로 합리적인 기본값을 정할 수 있는 항목은 직접 결정하고 구현해 줘.
+
+다음 기준을 우선해 줘.
+- 초등학생이 직관적으로 이해하고 조작할 수 있는가?
+- 학습 활동과 게임 플레이가 자연스럽게 연결되는가?
+- 게임의 난이도가 적절하고 성취감을 제공하는가?
+- 실제 교실에서 교사가 운영하기 편리한가?
+- 기존 코드와 데이터 구조에 무리가 없는가?
+
+결정한 내용은 spec.md에 반영하고 tasks.md의 [미정] 표시를 해소해 줘. 다만 실제 사용자 테스트가 필요한 사항은 임의로 검증 완료 처리하지 말고 테스트 대상으로 남겨 줘.
+
+[5. 작업 방식과 보고]
+
+- 토큰과 대기 시간을 최소화해 줘.
+- 긴 계획이나 반복적인 설명보다 실제 코드 수정과 기능 완성을 우선해 줘.
+- 여러 작업을 묶어서 의미 있는 단위로 진행해 줘.
+- 작업이 끝나면 변경 파일, 주요 구현 내용, 테스트 결과만 간결하게 보고해 줘.
+- 완료한 항목은 tasks.md와 work-log.md에 즉시 반영해 줘.
+- 테스트하지 않은 기능은 완료 처리하지 말 것.
+- 내가 직접 Firebase 배포, 계정 로그인, 실제 기기 조작 등을 해야 하는 경우에만 구체적인 행동을 요청해 줘.
+
+최종 목표는 기능 목록을 채우는 것이 아니라 학생이 실제로 플레이할 수 있고 교사가 실제 수업에서 활용할 수 있는 완성도 높은 교육용 게임 플랫폼을 만드는 것이야.
+
+이제 현재 작업 상태를 기준으로 가장 우선순위가 높은 미완료 작업부터 진행해 줘. 불필요한 재검토 없이 가능한 작업은 연속해서 처리해 줘.
+
+지금 확인해보니까 학생이 교사가 코드 입력하고 승인 받을때까지 기다려야하는 상황인데 교사는 그럼 어떻게 승인해줘?
+
+
+permission denied라는데
+
+
+Firebase Functions를 사용하려면 Blaze 요금제가 필요하다는 것을 확인했어.
+
+프로젝트를 유료 요금제로 업그레이드하지 않을 거야.
+따라서 Firebase Blaze 및 Cloud Functions에 의존하지 않고 현재 프로젝트가 정상 작동하도록 전체 구조를 변경해 줘.
+
+[핵심 목표]
+Firebase 무료 Spark 요금제에서 사용할 수 있는 기능만으로 학생용 게임과 교사용 플랫폼이 작동하도록 수정할 것.
+
+[1. Cloud Functions 제거]
+- startActivity, endActivity, startRun, issueQuestion, submitAnswer, finishRun에 대한 모든 호출 구조 확인
+- Cloud Functions를 호출하는 코드를 제거하고 Firestore 기반 로직으로 대체
+- functions 디렉터리와 배포 설정도 더 이상 필요하지 않다면 정리
+- Firebase Functions 배포 및 테스트를 요구하는 tasks.md 항목도 수정
+- 프로젝트 어디에서도 Cloud Functions를 필수로 요구하지 않도록 할 것
+
+[2. 대체 구현]
+기존 기능을 최대한 유지하면서 클라이언트와 Firestore를 활용해 구현할 것.
+
+- 교사의 수업 활동 생성 및 시작·종료
+- 학생의 활동 참여
+- 퀴즈 출제 및 응답 제출
+- 정답 확인 및 점수 계산
+- 정답에 따른 코인 지급
+- 능력 구매 및 던전 플레이
+- 게임 결과 저장
+- 학생별 맞춤 피드백 및 학급별 학습 분석
+
+기존 데이터 구조와 권한 체계를 최대한 유지하고 필요한 부분만 수정할 것.
+
+[3. 보안 및 데이터 처리]
+- 학생이 다른 학생의 데이터나 교사 전용 데이터에 접근하지 못하도록 Firestore 규칙 수정
+- 학생이 자신의 결과만 생성하도록 제한
+- 결과가 중복 저장되거나 코인이 중복 지급되지 않도록 처리
+- 클라이언트 채점 방식으로 변경하면서 정답 데이터가 학생 브라우저에 노출될 수 있다는 한계를 문서화
+- 서버 검증이 불가능한 점수와 코인은 조작 가능성이 있음을 명시
+- 실제 데이터와 권한을 고려해 가능한 범위에서 안전하게 구현할 것
+
+[4. 기존 기능 유지]
+- Google 교사 로그인
+- 학생 익명 로그인
+- 학급 생성 및 참여 코드
+- 개인 문제은행 및 공유 문제은행
+- 수업 활동 관리
+- 학생용 게임
+- 학습 결과 및 분석
+- 맞춤 피드백
+
+기존 기능을 임의로 삭제하거나 단순한 목업으로 대체하지 말 것.
+
+[5. 검증]
+- Cloud Functions 없이 전체 게임 흐름이 작동하는지 확인
+- Firebase Authentication과 Firestore 연결 확인
+- Firestore 규칙 테스트
+- 학생과 교사 권한 분리 확인
+- 활동 시작부터 게임 결과 저장까지 테스트
+- Firebase Functions가 필요한 코드가 남아 있지 않은지 검색
+
+[작업 방식]
+- 먼저 현재 구현을 확인하고 전체 수정 작업을 진행할 것.
+- Blaze 요금제 업그레이드나 유료 서비스 도입을 제안하지 말 것.
+- 불필요한 승인 요청 없이 합리적인 대안을 선택할 것.
+- 기존 프로젝트의 목적과 핵심 기능은 유지할 것.
+- 토큰과 대기 시간을 최소화하고 실제 코드 수정을 우선할 것.
+- tasks.md와 work-log.md도 함께 갱신할 것.
+
+[완료 보고]
+1. Cloud Functions 의존성 제거 여부
+2. 대체 구현 방식
+3. 수정한 파일
+4. 실제 테스트 결과
+5. 보안상 달라진 점과 남은 한계
+6. Firebase Spark 요금제에서 추가 결제 없이 운영 가능한지 확인 결과
+
+실제로 확인하지 않은 항목은 완료로 표시하지 말 것.
+
+
+3가지 모두확인했고 모두 구현돼
+
+
+모두 잘 작동해
+
+
+모두 구현돼
+
+
+병합하고 push
+
+
+세부항목으로 나누고 우선순위 꼼꼼하게 기준 세워서 검토해보고 다음으로 진행할 작업 명확하게 제시해줘.
+
+
+남은 개발 전체의 우선순위를 보내라는거였어
+
+
+응
+
+
+11-5끝나서 D-5 진행
+
+
+디자인적인 측면에서 너가 구현 가능한 최대 정도가 뭐야? 완성도 측면에서 구현 가능한 것과 기존 게임들 퀄리티 어느정도로 끌어올릴 수 있는지
+
+
+첨부한 이미지는 던전 대시의 디자인 방향을 설명하는 참고 이미지야.
+
+이 이미지의 디자인을 기반으로 기존 게임의 그래픽 완성도를 높여 줘.
+
+[핵심 디자인]
+- 귀여운 판타지 픽셀 아트
+- 초등학생에게 친근하지만 유치하지 않은 캐주얼 인디게임
+- 캐릭터, 몬스터, 배경, 타일, UI의 스타일 통일
+- 남색·파랑 계열의 던전 배경과 밝고 선명한 보상 요소
+- 캐릭터가 실제로 살아 움직이는 듯한 애니메이션
+
+[적용 우선순위]
+1. 플레이어 캐릭터와 애니메이션
+2. 던전 배경, 타일, 몬스터
+3. 퀴즈 및 능력 구매 UI
+4. 코인 획득 및 클리어 연출
+5. 화면 전환과 세부 효과
+
+[중요]
+- 첨부 이미지를 그대로 복사하지 말고 디자인 방향만 참고할 것.
+- 실제 게임 화면 크기와 기존 UI 구조에 맞게 재구성할 것.
+- Kenney 등 상업적 이용이 가능한 무료 에셋(CC0 우선)을 활용할 것.
+- 에셋 라이선스와 출처를 기록할 것.
+- 기존 게임 로직, Firebase 연동, 퀴즈 및 결과 저장 기능을 유지할 것.
+- 임시 도형이나 이모지로 최종 그래픽을 대체하지 말 것.
+- 학교 기기에서도 원활하게 작동하도록 최적화할 것.
+
+먼저 기존 게임의 그래픽 구조를 확인하고 실제 에셋을 적용해.
+디자인 제안만 하고 멈추지 말고 구현까지 진행해 줘.
+
+
+추가 디자인 방향:
+
+첨부한 참고 이미지의 캐릭터 외형을 그대로 재현할 필요는 없어.
+특히 캐릭터가 반드시 기사이거나 칼을 들고 있을 필요도 없어.
+
+참고할 것은 다음 요소야.
+- 귀엽고 개성 있는 캐릭터 디자인
+- 판타지 던전 모험 분위기
+- 선명하고 조화로운 픽셀 아트
+- 자연스러운 캐릭터 애니메이션
+- 초등학생이 친근하게 느끼는 캐주얼 게임 스타일
+
+캐릭터는 동물, 모험가, 작은 몬스터 등 자유롭게 선정해도 좋아.
+중요한 것은 게임 전체의 그래픽 스타일과 잘 어울리고 플레이어 캐릭터로서 매력이 있는지야.
+
+기존 무료 에셋을 최대한 활용하되, 참고 이미지의 분위기를 살리는 방향으로 독창적으로 구성해 줘.
+
+
+에셋을 직접 다운로드해서 넣어 달라는 요청은 하지 말아 줘.
+
+다음 조건으로 다시 진행해 줘.
+
+1. 유료 에셋은 제외하고 완전히 무료인 에셋만 사용할 것.
+2. CC0 라이선스를 우선하고 상업적 이용 가능 여부도 확인할 것.
+3. 다운로드와 압축 해제는 가능한 경우 네가 직접 진행할 것.
+4. 사용자가 직접 다운로드해야만 하는 상황이라면 먼저 다른 무료 대안을 찾아볼 것.
+5. Pixel Adventure의 캐릭터 외형을 그대로 따라 할 필요는 없어. 기사나 칼도 필수가 아니야.
+6. 참고 이미지의 귀여운 판타지 분위기와 픽셀 아트 스타일만 참고하고 캐릭터는 자유롭게 선정할 것.
+
+우선 무료 에셋을 직접 확보할 수 있는지 시도하고, 실제 다운로드한
+
+
+선생님께서 피드백 주신게 지금은 교사용 학새용 html이 두개인데 그냥 하나의 html로 만들고 로그인 정보를 다르게 해서 운영하는게 어떻겠냐고 하셨는데 이건 완성 단계에서 조정가능한건지 지금 해야하는건지도 고민해줘
+
+
+선생님 의도는 거의 그대로 살릴 수 있습니다: "주소 하나로 들어간다"는 목적이라면 첫 화면(index.html)에서 "학생으로 참여"와 "선생님 로그인"을 고르게 하면 됩니다. 선생님 로그인은 teacher.html로 넘어갑니다. 주소는 하나, 코드는 둘이 됩니다. 참고 이미지의 시작 화면에도 "교사 모드" 버튼이 있었습니다. -> 교사 모드 로그인 가능하게 구성해주면 될듯
+
+
+잘 넘어가. 근데 교사용 페이지도 디자인 좀 깔끔하고 가독성 좋게 해줬으면 좋겠어 옵션 제시해줘
+
+
+잘 작동되고 디자인도 좋아
+
+
+효과음만 해봐
+
+
+이제 이 창 끄려고 하는데 뭐 저장하고 다음에 이어서 할 수 있도록 준비해줘
+
+
+push
+
+
+이런 문제가 생겼는데 이거 고치고 전에 멈춘것부터 다시 시작하자
+
+
+음 근데 내가 매번 권한 주는게 아니라 교사용 계정 가입하면 바로 업데이트 되게는 안돼?
+
+
+배포까지 완료했어 다음단계 뭐야
+
+
+이 주소는 로그인이 허용되지 않았어요. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 추가해 주세요.
+새로운 계정으로 html 접속하니까 계속 이렇게 떠
+
+
+google 로 로그인하고 계정을 선택하는게 아니라 기존에 들어갔던 계정으로만 자동 접속되는데 이 부분 해결해줘
+
+
+로그아웃을 누르고 -google로 로그인 누르면, 자동으로 기존 계정에 로그인되어 있어
+
+
+그리고 학생도 한 번 로그인하니까 새로운 이름 적어도 계속 같은 이름으로 떠
+
+
+반영되었어!
+
+
+지금 이전 화면으로 돌아가기 버튼이 없어서 그거를 왼쪽 상단에 넣어주고.. 
+교사용에서 던전대시 캐릭터나 왼쪽 상단 글씨 누르면 home으로 돌아가도록 만들어줘
+
+
+학생용 계정으로 플레이할때 소리가 안나
+
+
+기본적인 소리? 배경음악 같은거 다운로드 받을 수 있는 무료 배포 사이트 찾고 해당 테마에 맞는 배경음악 나올 수 있게. 
+기본 학생 대기 중에도 노래 나오게
+
+
+반영되었고 교사 화면에서 수정할거 있어. 
+
+기존 활동 삭제 가능하게 / 재시작 가능하게 
+학생 문제 분석하는거 가독성이 너무 안좋아서 개선해줘. 활동별로 묶어서 제시한거 이런거 다 버튼식으로 바꿔주고 
+활동에서 문제 선택할때 하나 하나 누르기 번거로운데 전체선택 가능하게 난도별 선택 가능하게 구현해줘
+
+
+문제은행에서 공유하는 버튼을 찾기가 너무 어려워..
+
+
+공유하기 버튼 없는데
+
+
+음 그러면 테스트용 교사 계정, 학생 계정 테스트 모드로 모든걸 다 체험할 수 있게 체험용 계정 만들어줄 수 있니
+
+
+오케이 다시 원래 작업 개발로 넘어가자.
+
+
+# Dungeon Game Differentiation – Realistic MVP Implementation
+
+We want to improve the unique dungeon identity of our educational game based on feedback that quiz systems, incorrect-answer analysis, and classroom management are already common features in existing educational platforms.
+
+The goal is NOT to build a full RPG or MMO. The goal is to make our existing educational game feel like a continuous dungeon adventure with meaningful progression.
+
+## 1. Analyze Before Modifying
+
+First inspect the existing codebase.
+
+- Identify the current tech stack, UI structure, database, authentication, and state management.
+- Identify existing quiz, classroom, reward, and game features.
+- Reuse existing components and infrastructure.
+- Do not duplicate existing features or rewrite the project.
+
+Before implementing, provide a brief plan of which existing files and systems will be affected.
+
+## 2. Dungeon Map & Room Unlocking (Priority 1)
+
+Implement a simple predefined dungeon map.
+
+- Use approximately 5–10 predefined connected rooms.
+- Display locked, unlocked, and completed room states.
+- Completing an existing learning activity unlocks the next room.
+- Each room should have a name and a simple theme or description.
+- Clicking an available room should allow the player to enter it.
+- Avoid procedural map generation or complex navigation systems.
+
+The map should be functional, not just decorative.
+
+## 3. Persistent Progress & Continue Adventure (Priority 2)
+
+Allow players to continue their dungeon progress between sessions.
+
+Save relevant data using the existing storage/database architecture:
+
+- Completed rooms
+- Unlocked rooms
+- Current progression
+- Gold or rewards, if already supported or easy to integrate
+
+On returning to the game, show a "Continue Adventure" option that takes the player to their current progression.
+
+Do not introduce a new database or backend if the existing architecture can support this.
+
+## 4. Lightweight Story & Quest System (Priority 3)
+
+Add simple predefined narrative elements.
+
+- Short story text at the beginning of a stage.
+- Simple NPC dialogue or quest descriptions where appropriate.
+- Give each learning activity a reason within the dungeon story.
+- Display a short completion message when a room is cleared.
+- Reveal the next objective after completing a stage.
+
+Use static predefined content. Do not implement AI-generated dialogue, complex branching stories, or multiple endings.
+
+Keep the narrative short and do not interrupt the learning flow unnecessarily.
+
+## 5. Gold Rush Event MVP (Priority 4)
+
+Implement a simple time-limited event called Gold Rush.
+
+Features:
+
+- Event page or entry point
+- Start and end time
+- Countdown timer
+- Join event button
+- Event-specific quiz or learning activity using existing quiz components
+- Gold rewards for correct answers or completed activities
+- Participant count, total gold, and leaderboard if supported by the current backend
+- Event result summary when the event ends
+
+Use the existing backend and database if available.
+
+If real-time multiplayer infrastructure is not already present, do NOT build a complex WebSocket or MMO system. Use a simpler database-based implementation with refresh or periodic polling if feasible.
+
+Never display fake participants or fake live activity as real data.
+
+If the current architecture cannot support real shared event data, implement the UI and the locally functional event flow, and clearly identify what is required for true multi-user functionality.
+
+## 6. UI Requirements
+
+- Keep the existing design system and visual style.
+- Make the dungeon map and progression visually clear.
+- Clearly differentiate locked, available, and completed rooms.
+- Provide a clear Continue Adventure entry point.
+- Keep Gold Rush visually distinct from normal learning.
+- Avoid excessive new screens, dashboards, or decorative elements.
+- Ensure the features connect to the existing game flow.
+
+## 7. Scope & Constraints
+
+This is a realistic MVP for an existing student project.
+
+- Prioritize functionality over visual decoration.
+- Avoid overengineering.
+- Do not add unnecessary dependencies.
+- Do not change unrelated features.
+- Do not replace the existing architecture.
+- Do not implement a full RPG, MMO, real-time combat, chat, party system, procedural dungeon generation, or complex branching narrative.
+- Test the new flow and existing functionality after implementation.
+
+## Implementation Order
+
+1. Dungeon map and room unlocking.
+2. Persistent progression and Continue Adventure.
+3. Lightweight story and quest integration.
+4. Gold Rush event MVP.
+5. UI polish and testing.
+
+If a feature is too complex for the current architecture, implement the simplest working version and explain the limitation instead of expanding the project scope.
+
+At the end, report:
+- What was implemented
+- Which features are actually functional
+- What data is persisted
+- What remains mocked or local-only
+- What backend or infrastructure is required for real multiplayer functionality
+
+
+구현 가능한 범위에서 가능하고 추천하는거 정리해줘
+
+
+1차 진행
+
+
+2차 진행
+
+
+지금 갑자기 구글 로그인이 안돼
+
+
+다음 개발 포인트는 뭐야
+
+
+1,2 진행
+
+
+다음에 할건 뭐야
+
+
+firebase에 어케 오림
+
+
+firebash에 올려야하는 규칙을 너가 직접 텍스트로 보내줘ㅓ
+
+
+올렸어ㅓ
+
+
+지금 확인 어려운데 다른거 먼저 실행해줘
+
+
+// 던전 대시 Firestore 보안 규칙 (초안)
+// 게시: 프로젝트 폴더에서 firebase deploy --only firestore:rules (또는 Firebase 콘솔 → Firestore Database → 규칙 탭에 붙여 넣고 '게시').
+// 교사 = Google 로그인 사용자, 학생 = 익명 로그인 사용자.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isTeacher() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function classDoc(classId) {
+      return get(/databases/$(database)/documents/classes/$(classId));
+    }
+    function ownsClass(classId) {
+      return isTeacher() && classDoc(classId).data.ownerUid == request.auth.uid;
+    }
+    function inClass(classId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/classes/$(classId)/students/$(request.auth.uid));
+    }
+
+    // 교사 정보와 문제은행: 본인만
+    match /teachers/{uid} {
+      allow read, write: if isTeacher() && request.auth.uid == uid;
+      match /questions/{qid} {
+        allow read, write: if isTeacher() && request.auth.uid == uid;
+      }
+    }
+
+    // 교사 간 공유 문제은행: 교사(Google 로그인)는 모두 읽고, 올린 교사만 고치고 지운다
+    // 개인 정보가 실리지 않도록 정해진 필드만 허용한다 (작성자는 교사가 정한 공유 이름, 이메일·학생 정보 없음)
+    function validShared(d) {
+      return d.keys().hasOnly(['subject', 'difficulty', 'learningConcept', 'question', 'choices', 'answer',
+                               'ownerUid', 'authorName', 'sharedAt', 'updatedAt'])
+        && d.subject is string && d.difficulty in ['하', '중', '상']
+        && d.learningConcept is string && d.learningConcept.size() > 0
+        && d.question is string && d.question.size() > 0
+        && d.choices is list && d.choices.size() == 4
+        && d.answer is int && d.answer >= 0 && d.answer <= 3
+        && d.authorName is string && d.authorName.size() > 0 && d.authorName.size() <= 20
+        && !d.authorName.matches('.*@.*');
+    }
+    match /sharedQuestions/{sharedId} {
+      allow read: if isTeacher();
+      allow create: if isTeacher() && request.resource.data.ownerUid == request.auth.uid && validShared(request.resource.data);
+      allow update: if isTeacher() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid && validShared(request.resource.data);
+      allow delete: if isTeacher() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 참여 코드 → 학급 찾기: 코드 하나 조회만, 목록 조회 불가
+    // 학급 문서와 같은 일괄 쓰기(batch)로 만든다.
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      // 이미 있는 코드에 쓰면 create가 아니라 update라서 막힌다 → 다른 학급 코드를 덮어쓸 수 없다
+      allow create: if isTeacher()
+        && request.resource.data.keys().hasOnly(['classId', 'ownerUid'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.joinCode == code;
+      // 자기가 만든 코드만 지울 수 있다
+      allow delete: if isTeacher() && resource.data.ownerUid == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /classes/{classId} {
+      allow read: if (isTeacher() && resource.data.ownerUid == request.auth.uid) || inClass(classId);
+      allow create: if isTeacher() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isTeacher() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if isTeacher() && resource.data.ownerUid == request.auth.uid;
+
+      // 학생 참여: 본인 문서만, 참여 코드가 이 학급을 가리켜야 한다
+      match /students/{studentUid} {
+        allow read: if ownsClass(classId) || request.auth.uid == studentUid;
+        // 이미 참여한 학생이 다시 쓰면 update라서 막힌다 → 앱에서 먼저 문서가 있는지 확인한다
+        // 닉네임은 1~10자 (JoinScene과 같다). 겹치는 닉네임은 막지 않는다 (학생은 uid로 구분)
+        allow create: if signedIn() && request.auth.uid == studentUid
+          && request.resource.data.keys().hasOnly(['nickname', 'joinCode', 'joinedAt'])
+          && request.resource.data.nickname is string
+          && request.resource.data.nickname.size() > 0
+          && request.resource.data.nickname.size() <= 10
+          && request.resource.data.joinCode is string
+          && get(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode)).data.classId == classId;
+        allow delete: if ownsClass(classId);
+        allow update: if false;
+      }
+
+      // 학습 활동: 교사가 대기 상태로 만들고, 학급 학생은 읽기만 (Cloud Functions 없음 — 모두 Firestore 규칙으로 지킨다)
+      // 시작·종료는 교사가 고치되 허용된 세 가지 변경만 된다 (제목·문제·전체 시간은 만든 뒤 고칠 수 없다)
+      match /activities/{activityId} {
+        allow read: if ownsClass(classId) || inClass(classId);
+        allow create: if ownsClass(classId)
+          && request.resource.data.keys().hasOnly(['title', 'totalTimeSec', 'status', 'startAt', 'endAt', 'questions', 'createdAt', 'mode'])
+          && (!('mode' in request.resource.data) || request.resource.data.mode in ['adventure', 'goldrush'])
+          && request.resource.data.status == 'waiting'
+          && request.resource.data.startAt == null
+          && request.resource.data.endAt == null
+          && request.resource.data.totalTimeSec is int
+          && request.resource.data.totalTimeSec > 0
+          && request.resource.data.questions is list
+          && request.resource.data.questions.size() > 0;
+        allow update: if ownsClass(classId) && (
+          // ① 시작: 대기 → 진행 중, startAt은 서버 시각
+          (resource.data.status == 'waiting'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startAt'])
+            && request.resource.data.status == 'running'
+            && request.resource.data.startAt == request.time)
+          // ② 종료 시각 정하기: startAt + 전체 시간 (1초 안쪽 오차 허용)
+          || (resource.data.status == 'running' && resource.data.endAt == null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['endAt'])
+            && request.resource.data.endAt >= resource.data.startAt + duration.value(resource.data.totalTimeSec, 's')
+            && request.resource.data.endAt <= resource.data.startAt + duration.value(resource.data.totalTimeSec + 1, 's'))
+          // ③ 종료: 진행 중 → 종료
+          || (resource.data.status == 'running'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.status == 'ended'));
+        allow delete: if ownsClass(classId);
+
+        // 정답표: 소유 교사가 만들고, 같은 학급 학생은 읽는다 (학생 기기가 채점한다 — 기기 조작으로 정답을 볼 수 있는 한계, spec.md)
+        match /answerKey/{keyId} {
+          allow read: if ownsClass(classId) || inClass(classId);
+          allow create: if ownsClass(classId);
+          allow update, delete: if false;
+        }
+
+        // 학생별 복습 기록(틀리고 아직 다시 맞히지 못한 문제 id): 그 학생 본인만
+        match /learners/{studentUid} {
+          allow read: if inClass(classId) && request.auth.uid == studentUid;
+          allow create, update: if inClass(classId) && request.auth.uid == studentUid
+            && request.resource.data.keys().hasOnly(['wrong'])
+            && request.resource.data.wrong is list && request.resource.data.wrong.size() <= 200;
+          allow delete: if ownsClass(classId);
+        }
+
+        // 실시간 진행 상황: 학생은 자기 문서만 쓰고 읽는다 (다시 들어올 때 깬 던전 수를 이어 받기 위해)
+        match /progress/{studentUid} {
+          // 골드 러시 활동이면 같은 학급 학생도 읽는다 (실시간 순위·참가자 수)
+          allow read: if ownsClass(classId) || (inClass(classId) && (request.auth.uid == studentUid
+            || get(/databases/$(database)/documents/classes/$(classId)/activities/$(activityId)).data.get('mode', 'adventure') == 'goldrush'));
+          allow create, update: if inClass(classId) && request.auth.uid == studentUid
+            && request.resource.data.keys().hasOnly(['nickname', 'currentDungeon', 'clearedCount', 'coins', 'updatedAt']);
+          allow delete: if ownsClass(classId);
+        }
+      }
+
+      // 모험 기록(2026-11-18): 학생별 깬 방 수·누적 골드 — 수업이 바뀌어도 이어진다. 본인만 쓰고, 줄일 수 없다. 소유 교사는 읽는다
+      match /adventure/{studentUid} {
+        allow read: if ownsClass(classId) || (inClass(classId) && request.auth.uid == studentUid);
+        allow create, update: if inClass(classId) && request.auth.uid == studentUid
+          && request.resource.data.keys().hasOnly(['nickname', 'clearedCount', 'gold', 'updatedAt'])
+          && request.resource.data.clearedCount is int && request.resource.data.clearedCount >= 0 && request.resource.data.clearedCount <= 8
+          && request.resource.data.gold is int && request.resource.data.gold >= 0
+          && (resource == null || (request.resource.data.clearedCount >= resource.data.clearedCount
+            && request.resource.data.gold >= resource.data.gold));
+        allow delete: if ownsClass(classId);
+      }
+
+      // 결과: 학생 기기가 판이 끝날 때 한 번 만든다. 문서 번호 = '내uid_…' → 내 번호만 쓸 수 있고, 만들기만 되며 고칠 수 없다 → 같은 판은 한 번만 저장된다
+      // 값의 형식·범위를 규칙이 검사한다: 얻은 코인 = 맞힌 문제 수 × 10, 쓴 코인 ≤ 얻은 코인.
+      // (맞힌 문제 수 자체는 기기가 정하므로 조작하면 속일 수 있다 — 서버 검증이 없는 한계, spec.md)
+      match /results/{resultId} {
+        allow read: if ownsClass(classId) || (inClass(classId) && resource.data.studentUid == request.auth.uid);
+        allow create: if inClass(classId) && resultId.matches(request.auth.uid + '_.*')
+          && request.resource.data.keys().hasOnly([
+               'studentUid', 'nickname', 'activityId', 'dungeon', 'outcome', 'cleared',
+               'quizCorrect', 'quizTotal', 'answers', 'wrongConcepts', 'coinsEarned', 'coinsSpent',
+               'abilities', 'dashesUsed', 'hits', 'falls', 'clearSec', 'createdAt'])
+          && request.resource.data.studentUid == request.auth.uid
+          && request.resource.data.nickname == get(/databases/$(database)/documents/classes/$(classId)/students/$(request.auth.uid)).data.nickname
+          && request.resource.data.createdAt == request.time
+          && exists(/databases/$(database)/documents/classes/$(classId)/activities/$(request.resource.data.activityId))
+          && request.resource.data.dungeon is int && request.resource.data.dungeon >= 0 && request.resource.data.dungeon < 8
+          && request.resource.data.outcome in ['cleared', 'failed', 'abandoned', 'goldrush']
+          && request.resource.data.cleared == (request.resource.data.outcome == 'cleared')
+          && request.resource.data.quizCorrect is int && request.resource.data.quizCorrect >= 0
+          && request.resource.data.quizTotal is int && request.resource.data.quizCorrect <= request.resource.data.quizTotal
+          && request.resource.data.answers is list && request.resource.data.answers.size() == request.resource.data.quizTotal
+          && request.resource.data.wrongConcepts is list
+          && request.resource.data.coinsEarned == request.resource.data.quizCorrect * 10
+          && (request.resource.data.outcome in ['abandoned', 'goldrush']
+            ? (request.resource.data.coinsSpent == null && request.resource.data.abilities == null
+              && request.resource.data.dashesUsed == null && request.resource.data.hits == null
+              && request.resource.data.falls == null && request.resource.data.clearSec == null)
+            : (request.resource.data.coinsSpent is int && request.resource.data.coinsSpent >= 0
+              && request.resource.data.coinsSpent <= request.resource.data.coinsEarned
+              && request.resource.data.abilities is map
+              && request.resource.data.dashesUsed is int && request.resource.data.dashesUsed >= 0
+              && request.resource.data.hits is int && request.resource.data.hits >= 0
+              && request.resource.data.falls is int && request.resource.data.falls >= 0
+              && (request.resource.data.outcome == 'cleared'
+                ? (request.resource.data.clearSec is number && request.resource.data.clearSec >= 0)
+                : request.resource.data.clearSec == null)));
+        allow update: if false;
+        allow delete: if ownsClass(classId);
+      }
+    }
+  }
+}
+
+지금 이건데 여기에 위의 내용 추가해서 하나로 보내줘
+
+
+근데 말랑이 꾸미기가 일회적 포인트인데 왜 필요해
+
+
+C
+
+골드 모으는 방법이 불분명 - 교사가 따로 누르지 않더라도, 전체 접속 해야하는 인원이 20명이라면 한명 당 모든걸 다 깨면 50코인씩 모이고 먼저 들어가서 보물상자를 캐고 있을 수 잇도록 광산처럼. 근데 혼자선 절대 안되고 그래도 한 참여인원으 절반 이상부터 조금씩 돈 캐서 학급 코인으로 완성해서 아직 못온 친구들한테 지원가게는 못하나 
+한국어 지원이 잘 안되는 듯 한국어 기리 겹치거나 가독성이 좀 안좋은 것 같고. 잊혀진 숲,이끼 덮인 길, 거미 둥지, 용암광산에서 들어가는 표지?가 같아서 아쉽고. 
+게임하면서 화살표 표시 대시 이러ㄴ표시가 말랑이를 가려서 수정해주고
+
+소리  끄고 키는거 ? 를 게임 접속해서도 선택할 수 잇게 하고 
+지금 레벨에 따른 장애물 통과가 너무 비슷해서 난도에 따라 뭐 장애물이 어렵다던지, 나한테 총을 쏜다던지 이런게 필요할듯
+
+git add -A
+git commit -m "학급 보물상자·학급 광산, 따라오는 유령, 게임 중 소리 버튼, 글자 가독성·지도 그림·터치 버튼 다듬기"
+git push
+[Request interrupted by user]
+지금까지 push한 내용 git에 올리고싶어
+
+nothing to commit, working tree clean
+
+https://owxnris.github.io/2026_project/teacher.html
+근데 여기 왜 반영이 안되지
+
+spec.md 맨 아래에 '## 출시' 항목을 추가해 줘. 다른 부분은 건드리지 마.
+웹 배포는 GitHub Pages, 원스토어 Web 상품은 웹게임 SDK 기본 연동,
+일반 브라우저에서는 SDK 없이 지금처럼 플레이, 광고와 결제는 넣지 않음.
+
+게임에 원스토어 H5 SDK 가 실려 있어야 합니다.
+이거 실려있어?
+
+spec.md의 '출시' 항목대로 원스토어 웹게임 SDK를 기본 연동해 줘.
+SDK는 index.html의 최상위 스크립트에서 게임 코드와 [Phaser]보다 먼저 불러와 줘.
+일반 브라우저(GitHub Pages, Live Server)에서는 지금처럼 그대로 플레이되어야 해.
+initializeAsync 결과에 err가 있으면 원스토어 앱이 아닌 것으로 보고 게임을 바로 시작해 줘.
+로딩 진행률을 setLoadingProgress로 알려 주고, 로딩이 끝나면 startGameAsync를 호출해 줘.
+pause 때는 게임과 소리를 멈추고 resume 때 다시 시작해 줘.
+광고와 결제는 넣지 마. 고치기 전에 무엇을 바꿀지 먼저 보여 줘.
+
+어
+
+테스트 url 제출해야한다는데 그게 뭐야
+
+던전 대시의 
+한줄설명
+상품설명
+
+문제 은행 등 교사 측면 내용도 넣어줘.
+
+1024X578px의 그래픽 이미지 등록하라는데..
+
+저장어떻게해
+
+그래픽 리소스 
+대표 아이콘해상도: 512x512, 동영상포맷: MP4
+용량: 최대 500MB
+시간: 15초 ~ 10분 이내, 스크린샷 
+
+해상도: 가로세로 최대 1300px, 16:9 또는 9:16 비율(권장)
+포맷: JPG, PNG
+용량: 최대 1MB
+필수: 2~8장
+
+올리래
+
+동영상
+포맷: MP4
+용량: 최대 500MB
+시간: 15초 ~ 10분 이내
+
+ 동영상은?
+
+수정 포인트:
+-게임 중에 내가 원하는 만큼 코인 얻을 수 있게 해줘 (문제 풀이 원하는 만큼해서 코인 벌고 싶은 만큼 벌고 한번에 쓰게. 코인 10 얻으면 나가기 버튼 만들면 될듯)
+-게임 한라운드 끝나고 남은 코인은 학급 보물상자 깨기에 투자할 수 있도록. 게임 끝나면 보상으로 또 얼마 주고
+
+그다음 이거를 운영하는 교사의 입장에서 교사용 플랫폼이 빠짐없이 잘 작동하는지, 더 개선할점이 있는지, 공유은행이 잘 작동하는지 등을 너가 확인해줘. 루브릭 기준 등 세워서 철저히
+
+12고쳐
+
+내가 어떤 명령어 넣어서 중요한 순간마다 너가 push하게 알려주는거지? 프롬프트 보내줘
+
+그래 다음 수정사항들 고치자
+firebase 게시할거 어디에 있어
+올렸어
+화인했어
+지금 task.md에 빈칸으로 된거 있어?
+1번은 끝났고 2번도 끝났으면 합치고 
+
+3,4,5는 아직 확인 안함
+그다음에 디버깅 고려할게 9-5부터니
+엉
+이정도면 적절한듯. 다음 단계
+자동 확인 가능한 것 해줘
+고쳐줘
+체크해
+wifi 상황은 고려하지 않아도 될 것 같아. 
+
+그다음에 교사화면에서 개선할 점 있는지 디자인적으로 편리성 고려해서 드래그앤드롭하기 좋은 형태인지, 실질적으로 공유가 되어서 업로드 간으한 구조인지 , 구글 로그인이 잘 되는지, 다른 계정 선택가능한지, 문제 텍스트로 한번에 넣어도 알아서 분리해서 문제 추출하는 지 등 다양하게 고려해서 수정방안 고민
+수정 가능한 부분 알아서 정리해줘. 이게 효과적이라고 생각할경우에
+지금 보니까 사용자 컨텐츠 공유는 현실적으로 어려울듯. 내가 올린 문제 은행을 계속해서 사용하고 날짜, 유형별 정리할 수 있게 해주는게 나을듯
+이제 oneconsole에 배포만 하면되는데 최종 확인해주고 배포 가능한 상태로 만들어줘
+자동확인
