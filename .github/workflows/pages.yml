@@ -28,7 +28,7 @@ jobs:
       - name: 올릴 파일만 모으기
         run: |
           mkdir _site
-          cp index.html teacher.html questions.json _site/
+          cp index.html teacher.html privacy.html questions.json _site/
           cp -r js css assets _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

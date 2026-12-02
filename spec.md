@@ -474,7 +474,7 @@ Cloud Functions(Blaze 요금제)를 쓰지 않기로 해서, 서버 채점을 �
 - 연동 (2026-11-25, SDK v1.2.0, js/onestore.js): index.html 맨 앞 module 스크립트가 SDK를 먼저 불러오고, Phaser는 defer, 게임은 그다음. pause·resume을 initializeAsync 전에 등록 → initializeAsync 결과에 err가 있으면(또는 SDK를 못 불러오면) 일반 브라우저로 보고 바로 시작. 앱 안이면 그림 로딩 진행률을 setLoadingProgress(0~100)로 알리고 startGameAsync가 끝난 뒤 시작 화면
 - pause 때 게임(game.pause)·효과음·음악을 멈추고 resume 때 다시 시작한다. 수업 남은 시간(서버 시각 기준)은 멈추지 않는다
 - exit 저장·뒤로 가기 키·무음 모드는 따로 처리하지 않는다 (진행 기록은 플레이 중 서버에 저장, 뒤로 가기는 앱 기본 종료 확인 창)
-- 배포할 파일 (2026-11-29): index.html, teacher.html, questions.json, js/, css/, assets/ 만. .github/workflows/pages.yml이 이 파일만 모아 GitHub Pages에 올린다(빌드 없음, 복사만). tests/·작업 기록·prompt.txt·명세 문서·store/(원스토어 콘솔에 따로 올리는 그림)는 올리지 않는다
+- 배포할 파일 (2026-11-29): index.html, teacher.html, privacy.html(개인정보 처리방침, 2026-12-02 추가), questions.json, js/, css/, assets/ 만. .github/workflows/pages.yml이 이 파일만 모아 GitHub Pages에 올린다(빌드 없음, 복사만). tests/·작업 기록·prompt.txt·명세 문서·store/(원스토어 콘솔에 따로 올리는 그림)는 올리지 않는다
 - 사이트 아이콘: assets/icon.png (store/icon_512.png를 64px로 줄인 것)
 - 품질 다듬기 (2026-12-01): 링크 미리보기(카카오톡 등) 제목·설명·그림(assets/og.png = 스토어 그래픽), 휴대폰 세로면 빈 위쪽에 '가로로 돌리면 더 크게 보여요'(누름은 막지 않음), Phaser(CDN)를 못 불러오면 빈 화면 대신 안내, 시작 화면 음악을 다른 곡과 같은 128kbps로 다시 인코딩(3.9MB → 1.6MB), 교사 화면 빨간 글자 대비 4.5:1 이상
 - 무료 요금제 읽기 한도(하루 5만, 프로젝트 전체) 아끼기 (2026-12-01): 학생 게임은 진행 상황 문서를 실시간으로 모두 받지 않는다

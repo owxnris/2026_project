@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>던전 대시 - 개인정보 처리방침</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <meta name="theme-color" content="#1B1F2A">
+  <style>
+    :root { --bg: #1B1F2A; --text: #F5F5F5; --gold: #FFD54F; --line: rgba(245, 245, 245, 0.2); }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif; line-height: 1.7; word-break: keep-all; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { color: var(--gold); font-size: 1.6rem; margin: 0 0 4px; }
+    h2 { color: var(--gold); font-size: 1.1rem; margin: 32px 0 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: rgba(245, 245, 245, 0.08); }
+    .muted { opacity: 0.7; font-size: 0.9rem; }
+    a { color: var(--gold); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>개인정보 처리방침</h1>
+  <p class="muted">던전 대시 · 시행일 2026년 12월 2일</p>
+
+  <p>던전 대시(이하 "서비스")는 수업용 퀴즈 게임과 교사 플랫폼을 제공하며, 서비스 운영에 꼭 필요한 최소한의 정보만 처리합니다.</p>
+
+  <h2>1. 처리하는 정보와 목적</h2>
+  <table>
+    <tr><th>대상</th><th>항목</th><th>목적</th></tr>
+    <tr><td>교사</td><td>Google 계정의 이메일, 이름, 계정 식별값</td><td>교사 로그인, 학급·문제은행·활동 관리</td></tr>
+    <tr><td>학생</td><td>닉네임(1~10자), 참여 코드, 익명 계정 식별값</td><td>학급 참여, 학생 구분</td></tr>
+    <tr><td>학생</td><td>퀴즈 답과 정답 여부, 획득 코인, 게임 기록(클리어 시간 등)</td><td>교사에게 학습 결과 제공, 게임 진행</td></tr>
+  </table>
+  <p>학생은 이름·연락처 등을 입력하지 않으며 익명으로 접속합니다. <strong>닉네임에는 실명을 쓰지 않기를 권장합니다.</strong></p>
+
+  <h2>2. 누가 볼 수 있나요</h2>
+  <p>학생 기록은 그 학급을 만든 교사만 볼 수 있고, 학생은 자신의 기록과 순위판만 볼 수 있습니다. 서비스 운영자는 장애 대응 등 운영에 필요한 경우에만 저장된 정보에 접근합니다. 정보를 판매하거나 광고에 사용하지 않습니다.</p>
+
+  <h2>3. 보관 위치와 위탁</h2>
+  <p>정보는 Google의 Firebase(Authentication, Cloud Firestore)에 저장됩니다. 서비스는 이를 위해 Google LLC에 정보 보관을 위탁하며, 정보는 해외(Google 데이터센터)에 저장될 수 있습니다.</p>
+
+  <h2>4. 보관 기간과 파기</h2>
+  <p>정보는 교사가 학생·학급 정보를 삭제하거나 삭제를 요청할 때까지, 또는 서비스가 종료될 때까지 보관하며 그 뒤 지체 없이 삭제합니다.</p>
+
+  <h2>5. 기기에 저장하는 정보</h2>
+  <p>사용설명서를 봤는지 여부, 게임 진행 상태, 체험 모드 데이터를 브라우저 저장소(localStorage)에 저장합니다. 이 정보는 기기 밖으로 보내지 않으며 브라우저 데이터를 지우면 사라집니다.</p>
+
+  <h2>6. 이용자의 권리</h2>
+  <p>이용자(만 14세 미만 학생은 법정대리인 포함)는 자신의 정보를 열람하거나 고치거나 지워 달라고 요청할 수 있습니다. 학생 정보는 담당 교사에게 요청하면 교사가 바로 삭제할 수 있으며, 아래 문의처로도 요청할 수 있습니다.</p>
+
+  <h2>7. 안전 조치</h2>
+  <p>모든 통신은 HTTPS로 암호화되며, 접근 권한은 Firestore 보안 규칙으로 제한합니다.</p>
+
+  <h2>8. 문의처</h2>
+  <p>개인정보 관련 문의는 원스토어 던전 대시 상세 페이지의 개발자 문의를 이용해 주세요.</p>
+
+  <h2>9. 변경</h2>
+  <p>이 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
+
+  <p class="muted"><a href="index.html">게임으로</a> · <a href="teacher.html">교사 플랫폼으로</a></p>
+</main>
+</body>
+</html>
