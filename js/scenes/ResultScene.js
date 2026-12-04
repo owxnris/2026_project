@@ -47,7 +47,9 @@ export default class ResultScene extends Phaser.Scene {
     fadeIn(this);
     playMusic('map');
     saveAdventureNow(); // 이 판에서 모은 골드를 모험 기록에
-    panel(this, cx, 290, 480, 380, UI.wood, 0x8a6a8a).setAlpha(0.92);
+    // 클리어 화면은 이야기·보상·버튼 두 개가 아래로 이어지므로 판을 아래로 조금 늘린다 (버튼이 판 밖으로 나가지 않게)
+    if (this.mode === 'clear') panel(this, cx, 302, 480, 404, UI.wood, 0x8a6a8a).setAlpha(0.92);
+    else panel(this, cx, 290, 480, 380, UI.wood, 0x8a6a8a).setAlpha(0.92);
     this.hud = createHud(this, '결과');
     const open = hasOpenRun();
     const rush = session.mode === 'goldrush' && this.mode !== 'clear';
@@ -102,8 +104,8 @@ export default class ResultScene extends Phaser.Scene {
     // 클리어 보상: 남은 코인만큼 골드 + (선생님이 보물상자를 준비했으면) 남은 코인을 보물상자에 넣기
     let by = Math.max(410, bottom + 34);
     if (this.leftover > 0) {
-      this.rewardText = text(this, cx, bottom + 14, `클리어 보상: 남은 코인 ${this.leftover} → 골드 +${this.leftover}`, 'small', CSS.good).setOrigin(0.5);
-      by = bottom + 50;
+      this.rewardText = text(this, cx, bottom + 12, `클리어 보상: 남은 코인 ${this.leftover} → 골드 +${this.leftover}`, 'small', CSS.good).setOrigin(0.5);
+      by = bottom + 52;
     }
     this.buttonY = by;
     this.drawClearButtons(false);
@@ -122,12 +124,13 @@ export default class ResultScene extends Phaser.Scene {
     (this.clearButtons ?? []).forEach((b) => b.destroy());
     const toMap = () => this.scene.start('WorldMap');
     if (!canInvest) {
-      this.clearButtons = [createButton(this, cx, this.buttonY, '월드맵으로', toMap, { primary: true, h: 48 })];
+      this.clearButtons = [createButton(this, cx, this.buttonY, '월드맵으로', toMap, { primary: true })];
       return;
     }
     this.clearButtons = [
-      createButton(this, cx - 112, this.buttonY, '보물상자에 넣기', () => this.invest(), { w: 210, h: 48 }),
-      createButton(this, cx + 112, this.buttonY, '월드맵으로', toMap, { primary: true, w: 200, h: 48 }),
+      // 높이 56: 48이면 판 테두리(위아래 15px)가 24px 글자를 가린다
+      createButton(this, cx - 112, this.buttonY, '보물상자에 넣기', () => this.invest(), { w: 216 }),
+      createButton(this, cx + 112, this.buttonY, '월드맵으로', toMap, { primary: true, w: 200 }),
     ];
   }
 

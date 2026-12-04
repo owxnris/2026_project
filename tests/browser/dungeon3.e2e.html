@@ -42,8 +42,16 @@ try {
   log(D.checkpoint === 1, 'passing door 1 sets checkpoint');
   D.player.body.reset(1950, 700); await tick(200);
   log(Math.abs(D.player.x - 1450) < 30 && state.play.falls === 1, `fall -> respawn at door 1 (x=${Math.round(D.player.x)})`);
-  // 따라오는 유령 (얼어붙은 성·얼음 왕좌만, 말랑이보다 느리게)
-  log(DUNGEONS.slice(0, 6).every((d) => !d.level.chasers) && DUNGEONS[6].level.chasers.length === 1 && DUNGEONS[7].level.chasers.length === 2, 'chasers only in rooms 7 (1) and 8 (2)');
+  // 따라오는 유령 (2026-12-04 난이도 곡선: 4번 방부터, 뒤로 갈수록 많고 빠르게, 말랑이보다 느리게)
+  const C = DUNGEONS.map((d) => d.level.chasers ?? []);
+  log(C.slice(0, 3).every((c) => c.length === 0) && C.slice(3).every((c) => c.length > 0) && C[7].length === 3, `chasers from room 4, 3 in the last room (${C.map((c) => c.length).join(',')})`);
+  const fastest = C.map((c) => Math.max(0, ...c.map((x) => x.speed)));
+  log(fastest.every((v, i) => i === 0 || v >= fastest[i - 1]), `chaser speed never drops room to room (${fastest.join(',')})`);
+  // 난이도 곡선: 구멍 폭·장애물 수는 뒤로 갈수록 줄지 않는다
+  const gapOf = (d) => { const P = [...d.level.platforms].sort((a, b) => a[0] - b[0]); return Math.max(...P.slice(1).map((p, k) => p[0] - (P[k][0] + P[k][2]))); };
+  const G = DUNGEONS.map(gapOf), N = DUNGEONS.map((d) => d.level.obstacles.length);
+  log(G.every((v, i) => i === 0 || v >= G[i - 1]) && G[0] < G[7], `widest gap grows (${G.join(',')})`);
+  log(N.every((v, i) => i === 0 || v >= N[i - 1]) && N[0] < N[7], `obstacle count grows (${N.join(',')})`);
   log(DUNGEONS.flatMap((d) => d.level.chasers ?? []).every((c) => c.speed < PHYS.MOVE_SPEED), 'chasers slower than hero');
   const g = D.chasers.list[0];
   log(g.awake && g.r.body.enable, 'ghost wakes after passing wakeX');
